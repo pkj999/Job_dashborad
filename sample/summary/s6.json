@@ -1,0 +1,143 @@
+{
+ "dart_corp_code": null,
+ "has_news": false,
+ "history": {
+  "avg_interval_days": null,
+  "avg_posted_days": null,
+  "months": [
+   {
+    "count": 0,
+    "month": "2025-01"
+   },
+   {
+    "count": 0,
+    "month": "2025-02"
+   },
+   {
+    "count": 0,
+    "month": "2025-03"
+   },
+   {
+    "count": 0,
+    "month": "2025-04"
+   },
+   {
+    "count": 0,
+    "month": "2025-05"
+   },
+   {
+    "count": 0,
+    "month": "2025-06"
+   },
+   {
+    "count": 0,
+    "month": "2025-07"
+   },
+   {
+    "count": 0,
+    "month": "2025-08"
+   },
+   {
+    "count": 0,
+    "month": "2025-09"
+   },
+   {
+    "count": 0,
+    "month": "2025-10"
+   },
+   {
+    "count": 0,
+    "month": "2025-11"
+   },
+   {
+    "count": 0,
+    "month": "2025-12"
+   },
+   {
+    "count": 0,
+    "month": "2026-01"
+   },
+   {
+    "count": 0,
+    "month": "2026-02"
+   },
+   {
+    "count": 0,
+    "month": "2026-03"
+   },
+   {
+    "count": 0,
+    "month": "2026-04"
+   },
+   {
+    "count": 0,
+    "month": "2026-05"
+   },
+   {
+    "count": 0,
+    "month": "2026-06"
+   },
+   {
+    "count": 0,
+    "month": "2026-07"
+   },
+   {
+    "count": 0,
+    "month": "2026-08"
+   },
+   {
+    "count": 0,
+    "month": "2026-09"
+   },
+   {
+    "count": 0,
+    "month": "2026-10"
+   },
+   {
+    "count": 0,
+    "month": "2026-11"
+   },
+   {
+    "count": 0,
+    "month": "2026-12"
+   }
+  ],
+  "postings_24m": 0,
+  "rounds": 0
+ },
+ "indices": {
+  "commute": null,
+  "fit": null,
+  "growth": null,
+  "salary": null,
+  "size": null,
+  "stability": null
+ },
+ "industry": null,
+ "key": "s6",
+ "listed": false,
+ "metrics": {
+  "avg_salary_won": null,
+  "avg_tenure_years": null,
+  "commute_minutes": null,
+  "employees": null,
+  "operating_margin_pct": null,
+  "postings_12m": 0,
+  "revenue_growth_pct": null,
+  "skill_match": null,
+  "source": null
+ },
+ "name": "샘플회사F",
+ "new_postings": 0,
+ "news": [],
+ "next_expected": null,
+ "open_postings": 0,
+ "postings": [],
+ "region": null,
+ "saramin_company_url": null,
+ "score": null,
+ "score_axes": 0,
+ "season_months": [],
+ "skills": [],
+ "tier": "watch"
+}

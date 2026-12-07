@@ -1,0 +1,14 @@
+{
+ "business_summary": "샘플 사업 요약입니다.",
+ "company_key": "s1",
+ "expected_questions": [
+  "샘플 예상 질문 1",
+  "샘플 예상 질문 2"
+ ],
+ "memo": "",
+ "my_connections": [
+  "샘플 경험 1과 연결",
+  "샘플 경험 2와 연결"
+ ],
+ "updated_at": "2026-12-01"
+}
