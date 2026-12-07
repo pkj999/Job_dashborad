@@ -1,11 +1,29 @@
 {
  "checklist": [
-  "샘플역량7",
-  "샘플역량10",
-  "샘플역량12",
-  "샘플역량8",
-  "샘플역량6",
-  "샘플역량9"
+  {
+   "name": "샘플역량7",
+   "status": "아직 없음"
+  },
+  {
+   "name": "샘플역량10",
+   "status": "아직 없음"
+  },
+  {
+   "name": "샘플역량12",
+   "status": "아직 없음"
+  },
+  {
+   "name": "샘플역량8",
+   "status": "아직 없음"
+  },
+  {
+   "name": "샘플역량6",
+   "status": "아직 없음"
+  },
+  {
+   "name": "샘플역량9",
+   "status": "아직 없음"
+  }
  ],
  "collect_date": "2026-12-07",
  "companies": [
@@ -252,6 +270,7 @@
  "counts": {
   "closed_kept": 80,
   "closing_soon": 1,
+  "excluded": 0,
   "new": 1,
   "open": 5,
   "watch_companies": 6
@@ -282,7 +301,8 @@
   "score": 100,
   "score_axes": 5
  },
- "generated_at": "2026-12-07T18:05:06+09:00",
+ "exclude_keywords": [],
+ "generated_at": "2026-12-08T07:40:45+09:00",
  "home_region": "인천",
  "market": {
   "12m": {

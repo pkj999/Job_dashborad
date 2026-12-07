@@ -278,22 +278,22 @@
   {
    "count": 4,
    "mine": true,
-   "name": "샘플역량1"
+   "name": "샘플역량2"
   },
   {
    "count": 4,
    "mine": true,
-   "name": "샘플역량2"
-  },
-  {
-   "count": 2,
-   "mine": true,
-   "name": "샘플역량4"
+   "name": "샘플역량1"
   },
   {
    "count": 2,
    "mine": true,
    "name": "샘플역량5"
+  },
+  {
+   "count": 2,
+   "mine": true,
+   "name": "샘플역량4"
   },
   {
    "count": 2,

@@ -109,6 +109,21 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     check('설정: 수집 상태·뉴스 준비 중', await page.getByText('준비 중').isVisible());
     await shot(page, '7-settings');
 
+    // 샘플 모드: 편집 화면은 열리지만 저장은 거부
+    await page.goBack();
+    await page.locator('.tab[data-tab="companies"]').click();
+    await page.locator('.crow').first().click();
+    await page.getByRole('button', { name: '편집' }).first().click();
+    await page.locator('[data-efield="name"]').waitFor();
+    check('샘플: 회사 편집 화면에 현재 값', (await page.inputValue('[data-efield="name"]')).startsWith('샘플회사'));
+    await shot(page, '9-company-edit');
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    await page.locator('.msg.err').waitFor();
+    check('샘플: 저장 거부 안내', (await page.locator('.msg.err').innerText()).includes('샘플에서는 저장할 수 없어요'));
+    await page.goBack();
+    await page.getByText('공고 이력 · 최근 24개월').waitFor();
+    check('샘플: 편집에서 뒤로 → 회사 카드', true);
+
     check('샘플: 콘솔 오류·CSP 위반 없음', errors.length === 0, errors.join(' | '));
     check('샘플: 외부 요청 없음', external.length === 0, [...new Set(external)].join(', '));
     await ctx.close();
@@ -202,7 +217,174 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     await ctx.close();
   }
 
-  /* 3. 다른 앱 데이터는 지우지 않음 */
+  /* 3. 화면에서 편집(가짜 GitHub API, 메모리 파일 저장소) */
+  {
+    const { ctx, page, errors } = await newPage(browser, base);
+    const files = new Map();      // 경로 → { text, sha }
+    const load = (p, rel) => files.set(p, { text: readSample(rel).toString('utf8'), sha: 'v0' });
+    load('data/latest.json', 'latest.json');
+    for (const f of fs.readdirSync(path.join(ROOT, 'sample/summary'))) load('data/summary/' + f, 'summary/' + f);
+    for (const f of fs.readdirSync(path.join(ROOT, 'sample/notes'))) load('data/notes/' + f, 'notes/' + f);
+    for (const f of fs.readdirSync(path.join(ROOT, 'sample/config'))) load('config/' + f, 'config/' + f);
+    const puts = [];
+    let conflictOnce = false, forbid = false, ver = 0;
+    await page.route('https://api.github.com/**', async route => {
+      const req = route.request();
+      const u = new URL(req.url());
+      const headers = { 'access-control-allow-origin': '*', 'content-type': 'application/json', 'github-authentication-token-expiration': '2099-01-01 00:00:00 UTC', 'access-control-expose-headers': 'github-authentication-token-expiration' };
+      const m = u.pathname.match(/^\/repos\/fake-owner\/fake-data\/contents\/?(.*)$/);
+      if (!m) return route.fulfill({ status: 404, headers, body: '{}' });
+      const p = decodeURIComponent(m[1]);
+      if (req.method() === 'PUT') {
+        const body = JSON.parse(req.postData());
+        if (forbid) return route.fulfill({ status: 403, headers, body: '{"message":"Resource not accessible"}' });
+        const cur = files.get(p);
+        if (conflictOnce) { conflictOnce = false; if (cur) cur.sha = 'other' + (++ver); return route.fulfill({ status: 409, headers, body: '{"message":"conflict"}' }); }
+        if (cur && body.sha !== cur.sha) return route.fulfill({ status: 409, headers, body: '{"message":"sha mismatch"}' });
+        if (!cur && body.sha) return route.fulfill({ status: 422, headers, body: '{}' });
+        const text = Buffer.from(body.content, 'base64').toString('utf8');
+        files.set(p, { text, sha: 'v' + (++ver) });
+        puts.push({ path: p, message: body.message, branch: body.branch, data: JSON.parse(text) });
+        return route.fulfill({ status: cur ? 200 : 201, headers, body: '{}' });
+      }
+      if (p === '') return route.fulfill({ status: 200, headers, body: '[]' });
+      const f = files.get(p);
+      if (!f) return route.fulfill({ status: 404, headers, body: '{}' });
+      const buf = Buffer.from(f.text, 'utf8');
+      return route.fulfill({ status: 200, headers, body: JSON.stringify({ type: 'file', encoding: 'base64', content: buf.toString('base64'), size: buf.length, sha: f.sha }) });
+    });
+    const cfgOf = name => JSON.parse(files.get('config/' + name).text);
+
+    await page.fill('#f-owner', 'fake-owner');
+    await page.fill('#f-repo', 'fake-data');
+    await page.fill('#f-token', 'github_pat_FAKE');
+    await page.getByRole('button', { name: '연결 테스트' }).click();
+    await page.locator('#testMsg.ok').waitFor();
+    await page.locator('#saveBtn').click();
+    await page.getByText('채용 시즌 신호').waitFor();
+
+    // 관심회사 추가
+    await page.locator('.tab[data-tab="companies"]').click();
+    const n0 = await page.locator('.crow').count();
+    await page.locator('[data-act="addCompany"]').click();
+    await page.locator('[data-efield="name"]').waitFor();
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    check('편집: 이름 없으면 저장 안 함', (await page.locator('.msg.err').innerText()).includes('회사 이름') && puts.length === 0);
+    await page.fill('[data-efield="name"]', '테스트회사Z');
+    await page.getByRole('button', { name: '2지망' }).click();
+    await page.fill('[data-efield="commute"]', '4o');
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    check('편집: 통근 숫자 검사', (await page.locator('.msg.err').innerText()).includes('숫자'));
+    await page.fill('[data-efield="commute"]', '40');
+    await page.fill('[data-efield="saramin_company_url"]', 'https://evil.example.com/x');
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    check('편집: 사람인 주소만 허용', (await page.locator('.msg.err').innerText()).includes('saramin'));
+    await page.fill('[data-efield="saramin_company_url"]', '');
+    conflictOnce = true;   // 저장 도중 다른 곳에서 바뀐 상황 → 다시 읽고 재시도
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    await page.getByText('비교 기준 · 현재 회사').waitFor();
+    const wl1 = cfgOf('watchlist.json');
+    const added = wl1.companies.find(c => c.name === '테스트회사Z');
+    check('편집: 추가 → watchlist에 기록', !!added && added.tier === 2 && added.commute_minutes === 40, JSON.stringify(added));
+    check('편집: 409 충돌 후 재시도로 저장', puts.length === 1);
+    check('편집: 새 key는 겹치지 않음', added && /^[A-Za-z0-9_-]+$/.test(added.key) && wl1.companies.filter(c => c.key === added.key).length === 1);
+    check('편집: 기존 회사 유지', wl1.companies.length === JSON.parse(readSample('config/watchlist.json')).companies.length + 1);
+    check('편집: 화면에 바로 추가', (await page.locator('.crow').count()) === n0 + 1);
+    check('편집: 커밋 메시지에 회사명 없음', puts.every(x => !x.message.includes('테스트회사Z') && x.message.startsWith('화면에서 편집')));
+    check('편집: main 브랜치에 저장', puts.every(x => x.branch === 'main'));
+
+    // 기존 회사 수정
+    const firstKey = 's1';   // 샘플 노트가 있는 회사
+    await page.locator('.crow[data-key="s1"]').click();
+    await page.getByText('공고 이력 · 최근 24개월').waitFor();
+    await page.getByRole('button', { name: '편집' }).first().click();
+    await page.locator('[data-efield="region"]').waitFor();
+    await page.fill('[data-efield="region"]', '테스트지역');
+    await page.fill('[data-efield="aliases"]', '별칭1, 별칭2');
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    await page.getByText('공고 이력 · 최근 24개월').waitFor();
+    const edited = cfgOf('watchlist.json').companies.find(c => c.key === firstKey);
+    check('편집: 수정 → 지역·다른 이름 기록', edited && edited.region === '테스트지역' && edited.aliases.join('|') === '별칭1|별칭2', JSON.stringify(edited));
+
+    // 노트 저장
+    await page.locator('[data-act="editNote"]').click();
+    await page.locator('[data-efield="expected_questions"]').waitFor();
+    await page.fill('[data-efield="expected_questions"]', '질문 하나\n\n질문 둘');
+    await shot(page, '10-note-edit');
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    await page.locator('[data-act="editNote"]').waitFor();
+    check('편집: 저장한 노트가 카드에 바로 보임', await page.locator('li', { hasText: '질문 둘' }).count() > 0 || await page.getByText('질문 둘').isVisible());
+    const note = JSON.parse(files.get(`data/notes/${firstKey}.json`).text);
+    check('편집: 노트 저장(빈 줄 제외)', note.expected_questions.join('|') === '질문 하나|질문 둘' && note.business_summary === '샘플 사업 요약입니다.', JSON.stringify(note));
+    await page.goBack();
+
+    // 관심회사 빼기 + 되돌리기
+    await page.getByText('비교 기준 · 현재 회사').waitFor();
+    const n1 = await page.locator('.crow').count();
+    await page.locator('.crow', { hasText: '테스트회사Z' }).click();
+    await page.getByRole('button', { name: '편집' }).first().click();
+    await page.getByRole('button', { name: '관심회사에서 빼기' }).click();
+    await page.getByText('비교 기준 · 현재 회사').waitFor();
+    check('편집: 빼기 → watchlist에서 삭제', !cfgOf('watchlist.json').companies.some(c => c.name === '테스트회사Z'));
+    check('편집: 빼기 → 목록 화면으로', (await page.locator('.crow').count()) === n1 - 1);
+    await page.locator('#toast button').click();
+    await page.waitForFunction(() => document.getElementById('toast').textContent.includes('되돌렸어요'));
+    check('편집: 되돌리기 → 다시 기록', cfgOf('watchlist.json').companies.some(c => c.name === '테스트회사Z'));
+    check('편집: 되돌리기 → 화면에도 복구', (await page.locator('.crow').count()) === n1);
+
+    // 키워드
+    await page.locator('.tab[data-tab="trends"]').click();
+    await page.getByRole('button', { name: '키워드·내 역량 편집 →' }).click();
+    await page.locator('#kw-in-skills').waitFor();
+    await page.fill('#kw-in-skills', '새역량A, 새역량B');
+    await page.keyboard.press('Enter');
+    await page.fill('#kw-in-exclude', '제외말');
+    await page.locator('[data-act="kwAdd"][data-list="exclude"]').click();
+    await page.locator('[data-act="kwDel"][data-list="search"]').first().click();
+    await shot(page, '11-keywords');
+    const searchBefore = JSON.parse(readSample('config/keywords.json')).search_keywords;
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    await page.getByRole('heading', { name: '시장 분석' }).waitFor();
+    const kw = cfgOf('keywords.json');
+    check('편집: 내 역량 추가', kw.my_skills.includes('새역량A') && kw.my_skills.includes('새역량B'));
+    check('편집: 제외 키워드 추가', kw.exclude_keywords.includes('제외말'));
+    check('편집: 검색어 빼기', kw.search_keywords.length === searchBefore.length - 1 && !kw.search_keywords.includes(searchBefore[0]));
+    check('편집: 다른 설정은 유지', JSON.stringify(kw.saramin) === JSON.stringify(JSON.parse(readSample('config/keywords.json')).saramin));
+
+    // 체크리스트 상태
+    const chk = page.locator('.chkBtn').first();
+    const chkName = await chk.getAttribute('data-name');
+    await chk.click();
+    check('편집: 체크리스트 누르면 바뀜', (await page.locator('.chkBtn').first().locator('em').innerText()) === '준비 중');
+    await page.waitForFunction(() => document.getElementById('toast').textContent.includes('진행 상태'), null, { timeout: 5000 });
+    check('편집: 체크리스트 상태 저장', cfgOf('keywords.json').checklist_status[chkName] === '준비 중');
+    check('편집: 체크리스트 저장 때 역량 유지', cfgOf('keywords.json').my_skills.includes('새역량A'));
+
+    // 가중치 기본값
+    await page.locator('.tab[data-tab="companies"]').click();
+    await page.getByRole('button', { name: '비교' }).click();
+    await page.locator('input[data-axis="commute"]').fill('40');
+    await page.getByRole('button', { name: '이 가중치를 기본값으로 저장' }).click();
+    await page.waitForFunction(() => document.getElementById('toast').textContent.includes('기본 가중치'));
+    const sc = cfgOf('scoring.json');
+    check('편집: 가중치 저장', sc.weights.commute === 40 && sc.home_region === JSON.parse(readSample('config/scoring.json')).home_region);
+    await page.goBack();
+
+    // 권한 없는 토큰
+    forbid = true;
+    await page.locator('[data-act="editCompany"][data-current="1"]').click();
+    await page.locator('[data-efield="name"]').waitFor();
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    await page.locator('.msg.err').waitFor();
+    check('편집: 쓰기 권한 없으면 안내', (await page.locator('.msg.err').innerText()).includes('Read and write'));
+    forbid = false;
+
+    check('편집: 허용된 파일에만 PUT', puts.every(x => /^config\/(watchlist|keywords|scoring)\.json$|^data\/notes\/[A-Za-z0-9_-]+\.json$/.test(x.path)));
+    check('편집: 콘솔 오류 없음', errors.filter(e => !/status of 40[349]/.test(e)).length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
+  /* 4. 다른 앱 데이터는 지우지 않음 */
   {
     const { ctx, page } = await newPage(browser, base);
     await page.evaluate(() => { localStorage.setItem('other-app-key', 'keep'); localStorage.setItem('radar.conn.v1', JSON.stringify({ owner: 'a', repo: 'b', token: 'c' })); });

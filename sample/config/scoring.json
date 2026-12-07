@@ -1,0 +1,9 @@
+{
+ "weights": {
+  "commute": 10,
+  "fit": 20,
+  "growth": 20,
+  "salary": 30,
+  "stability": 20
+ }
+}

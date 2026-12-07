@@ -1,14 +1,14 @@
-/* 오늘의 레이더 — 읽기 전용 대시보드
+/* 오늘의 레이더 — 개인 이직 대시보드
  *
  * 구조
  *  1. 설정·저장소(localStorage)   연결 정보와 토큰 만료일만 저장. [연결 해제] 때 모두 지움
- *  2. GitHub 읽기                 ghFetch / ghGetJSON / ghTestConnection (GET만 사용)
+ *  2. GitHub 읽기·쓰기            ghFetch / ghGetJSON / ghPutJSON / saveJSON(충돌 시 다시 읽고 재시도)
  *  3. 데이터 접근                  live: 비공개 데이터 저장소, sample: ./sample/ (가짜 데이터)
  *  4. 공통 도구                    이스케이프, 날짜·숫자 표기, 점수 계산
  *  5. 화면                         홈 / 공고 / 관심회사 / 회사 카드 / 비교 / 시장 분석 / 설정
  *  6. 이벤트·이동                  data-act 위임, history(주소에는 아무것도 넣지 않음)
  *
- * 원칙: 쓰기 기능 없음. 데이터는 메모리에만 두고 기기에 캐시하지 않음.
+ * 원칙: 쓰기는 정해 둔 파일(config/*.json, data/notes/*.json)에만. 데이터는 메모리에만 두고 기기에 캐시하지 않음.
  *       회사명은 주소(쿼리·#)에 넣지 않음. 외부 스크립트·폰트 없음(CSP로 차단).
  */
 'use strict';
@@ -62,12 +62,14 @@
     const timeoutId = setTimeout(() => controller.abort(), opts.timeoutMs || 20000);
     try {
       const res = await fetch(url, {
-        method: 'GET',
+        method: opts.method || 'GET',
         headers: {
           Authorization: `Bearer ${cfg.token}`,
           Accept: opts.accept || 'application/vnd.github+json',
           'X-GitHub-Api-Version': '2022-11-28',
+          ...(opts.method === 'PUT' ? { 'Content-Type': 'application/json' } : {}),
         },
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
         cache: 'no-store',
         credentials: 'omit',
         referrerPolicy: 'no-referrer',
@@ -135,6 +137,43 @@
     return { hasLatest: latest.data != null };
   }
 
+  // 화면에서 고칠 수 있는 파일만 허용(수집 스크립트·워크플로 등은 앱이 절대 쓰지 않음)
+  const WRITABLE = [/^config\/(watchlist|keywords|scoring)\.json$/, /^data\/notes\/[A-Za-z0-9_-]{1,64}\.json$/];
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  async function ghPutJSON(cfg, path, data, sha, message) {
+    if (!WRITABLE.some(r => r.test(path))) throw new Error('이 파일은 화면에서 고칠 수 없어요.');
+    const body = { message, content: utf8ToBase64(JSON.stringify(data, null, 1) + '\n'), branch: cfg.branch || 'main' };
+    if (sha) body.sha = sha;
+    const res = await ghFetch(cfg, path, { method: 'PUT', body });
+    if (res.status === 409 || res.status === 422) { const e = new Error('conflict'); e.conflict = true; throw e; }
+    if (res.status === 403 || res.status === 404) throw new Error('저장 권한이 없어요. 토큰에 이 저장소의 Contents: Read and write 권한이 있는지 확인해 주세요.');
+    if (!res.ok) {
+      const b = await res.json().catch(() => ({}));
+      throw new Error(b.message ? `저장 실패: ${b.message}` : `저장 실패 (${res.status})`);
+    }
+    return true;
+  }
+  // 항상 최신 파일을 다시 읽어 바꾼 뒤 저장. 그사이 다른 곳에서 바뀌었으면(409) 다시 읽어 최대 3번 시도.
+  async function saveJSON(path, mutate, message) {
+    if (S.mode !== 'live') throw new Error('샘플에서는 저장할 수 없어요. 데이터 저장소를 연결하면 저장돼요.');
+    for (let i = 0; i < 3; i++) {
+      const { data, sha } = await ghGetJSON(S.conn, path);
+      const next = mutate(data == null ? null : JSON.parse(JSON.stringify(data)));
+      try {
+        await ghPutJSON(S.conn, path, next, sha, message);
+        return next;
+      } catch (e) {
+        if (!e.conflict) throw e;
+        if (i === 2) throw new Error('다른 곳에서 동시에 고쳐서 저장하지 못했어요. 다시 시도해 주세요.');
+      }
+    }
+  }
+
   function base64ToUtf8(b64) {
     const binary = atob(b64.replace(/\s/g, ''));
     const bytes = new Uint8Array(binary.length);
@@ -159,6 +198,11 @@
       if (S.mode === 'sample') return getLocalJSON(`sample/summary/${key}.json`);
       return (await ghGetJSON(S.conn, `data/summary/${key}.json`)).data;
     },
+    async config(name) {
+      if (!/^(watchlist|keywords|scoring)\.json$/.test(name)) return null;
+      if (S.mode === 'sample') return getLocalJSON(`sample/config/${name}`);
+      return (await ghGetJSON(S.conn, `config/${name}`)).data;
+    },
     async notes(key) {
       if (!KEY_RE.test(key)) return null;
       if (S.mode === 'sample') return getLocalJSON(`sample/notes/${key}.json`);
@@ -181,6 +225,8 @@
     cmp: { keys: null, picking: false },
     weights: null,
     form: null,
+    edit: null,              // 편집 화면의 입력 중인 값
+    chkPending: {},
   };
 
   /* ───────────── 4. 공통 도구 ───────────── */
@@ -451,7 +497,7 @@
     if (!L) return h + `<div class="sec">${loadingBlock()}</div>`;
     const cur = L.current || {}, base = cur.metrics || {};
     const hasBase = base.avg_salary_won != null || base.employees != null;
-    h += `<section class="card dashed base"><span class="lbl">비교 기준 · 현재 회사</span>
+    h += `<section class="card dashed base"><div class="top"><span class="lbl">비교 기준 · 현재 회사</span><button class="miniBtn" data-act="editCompany" data-current="1">수정</button></div>
       <div class="top"><span class="nm">${esc(cur.name || '현재 회사')}</span><span class="note">평균연봉 100 · 직원 100 기준</span></div>
       <span class="note">${hasBase ? `아래 수치는 현재 회사를 100으로 놓고 비교한 값이에요. 출처: ${esc(base.source || '-')}` : 'DART 지표가 들어오면 비교 수치가 채워져요.'}</span></section>`;
     const groups = [[1, '1지망'], [2, '2지망']];
@@ -466,19 +512,20 @@
       h += `<div class="groupHd"><h2>지켜보는 곳 · ${watch.length}곳</h2></div>
         <section class="card"><div class="wchips">${watch.map(c => `<button class="wchip" data-act="company" data-key="${esc(c.key)}">${esc(c.name)}</button>`).join('')}</div></section>`;
     }
-    if (!companies().length) h += `<div class="sec"><p class="empty">관심회사가 없어요. 데이터 저장소의 config/watchlist.json에 추가하면 다음 수집부터 보여요.</p></div>`;
+    if (!companies().length) h += `<div class="sec"><p class="empty">관심회사가 없어요. 오른쪽 위 [+]로 추가하세요.</p></div>`;
     return h;
   }
 
   // 회사 카드
   function viewCompany(key) {
     const c = companyByKey(key);
+    if (c && !S.details.has(key)) setTimeout(() => loadCompany(key), 0);   // 새로고침 뒤 다시 받기
     const st = S.details.get(key) || {};
     const d = st.summary || c;
     if (!d) return backHeader('회사') + '<div class="sec"><p class="empty">회사를 찾을 수 없어요.</p></div>';
     const L = S.latest, base = (L.current && L.current.metrics) || {}, m = d.metrics || {};
     const sub = [d.industry, d.listed === true ? '상장' : d.listed === false ? '비상장' : null, d.region].filter(Boolean).join(' · ');
-    let h = backHeader('');
+    let h = backHeader('', `<button class="pillBtn" data-act="editCompany" data-key="${esc(key)}">편집</button>`);
     h += `<section class="coHead"><div class="l">${d.tier ? `<span class="badge${d.tier === 1 ? '' : ' gray'}">${esc(tierLabel(d.tier))}</span>` : ''}
       <h1>${esc(d.name)}</h1>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</div>
       <div class="r"><span>종합점수</span><b>${d.score ?? '-'}</b></div></section>`;
@@ -532,14 +579,13 @@
     h += `<section class="sec"><h2 class="secHd">최근 소식</h2><p class="empty">뉴스 수집은 준비 중이에요.</p></section>`;
     // 노트
     const n = st.notes;
-    const editUrl = S.mode === 'live' ? githubUrl(`edit/${encodeURIComponent(S.conn.branch)}/data/notes/${key}.json`) : null;
     const list = arr => Array.isArray(arr) && arr.filter(Boolean).length ? `<ul>${arr.filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="c-sub">-</p>';
-    h += `<section class="card"><div class="secHd"><h2>면접 준비 노트</h2>${editUrl ? `<a class="textLink" href="${esc(editUrl)}" target="_blank" rel="noopener noreferrer">GitHub에서 편집</a>` : '<span class="note">GitHub에서 편집</span>'}</div>
+    h += `<section class="card"><div class="secHd"><h2>면접 준비 노트</h2><button class="miniBtn" data-act="editNote" data-key="${esc(key)}">편집</button></div>
       ${n ? `<div class="noteBlk"><span class="k">사업 요약</span><p>${esc(n.business_summary || '-')}</p></div>
         <div class="noteBlk"><span class="k">내 경험과 연결할 점</span>${list(n.my_connections)}</div>
         <div class="noteBlk"><span class="k">예상 질문</span>${list(n.expected_questions)}</div>
         ${n.memo ? `<div class="noteBlk"><span class="k">메모</span><p>${esc(n.memo)}</p></div>` : ''}`
-        : `<p class="empty">아직 노트가 없어요. 데이터 저장소에 data/notes/${esc(key)}.json 파일을 만들면 여기에 보여요.</p>`}</section>`;
+        : `<p class="empty">아직 노트가 없어요. [편집]을 눌러 사업 요약, 내 경험과 연결할 점, 예상 질문을 적어 두세요.</p>`}</section>`;
     // 바로가기
     const sUrl = safeUrl(d.saramin_company_url, ['saramin.co.kr']);
     const corp = /^\d{8}$/.test(d.dart_corp_code || '') ? d.dart_corp_code : null;
@@ -610,7 +656,8 @@
     h += `<section class="card"><div class="secHd"><h2>내 기준 가중치</h2><span class="note">바꾸면 점수가 다시 계산돼요</span></div>
       ${AXES.map(a => `<label class="wt"><span class="lab"><span>${AXIS_LABEL[a]}</span><b data-wpct="${a}">${wPct(a)}%</b></span>
         <input type="range" min="0" max="50" step="1" value="${Number(weights()[a] || 0)}" data-act="weight" data-axis="${a}" aria-label="${AXIS_LABEL[a]} 가중치"></label>`).join('')}
-      <span class="note">이 화면에서만 바뀌어요. 기본값은 데이터 저장소의 config/scoring.json이에요.</span></section>
+      <span class="note">움직이면 이 화면에서 바로 다시 계산돼요. 저장하면 관심회사 목록의 점수에도 반영돼요(1~2분).</span>
+      <button class="btnLine" data-act="saveWeights">이 가중치를 기본값으로 저장</button></section>
       <section class="card dark"><div class="scores" id="cmpScores">${scoresHtml()}</div></section>`;
     return h;
   }
@@ -642,11 +689,12 @@
         ${top.map(s => { const pct = Math.round(s.count / m.total * 100); return `<div class="hb"><span class="${s.mine ? 'mine' : ''}">${esc(s.name)}${s.mine ? ' ✓' : ''}</span><div class="track"><i class="${s.mine ? 'g' : 'o'}" data-w="${pct}"></i></div><b>${pct}%</b></div>`; }).join('')}
         <div class="legend"><span><i class="g"></i>내 경험 있음</span><span><i class="o"></i>아직 없음</span></div></section>`;
     }
-    const cl = L.checklist || [];
+    const cl = (L.checklist || []).map(x => typeof x === 'string' ? { name: x, status: '아직 없음' } : x);
     h += `<section class="card dark"><span class="kicker">3년 준비 체크리스트</span>
       <p class="lead">${cl.length ? '1년간 자주 나왔지만 아직 내 역량 목록에 없는 것들이에요. 지금 회사에서 경험할 기회를 찾아보세요.' : '많이 요구되는 역량을 이미 다 갖고 있어요.'}</p>
-      ${cl.length ? `<div class="checklist">${cl.map(x => `<span><span>${esc(x)}</span><em>아직 없음</em></span>`).join('')}</div>` : ''}
-      <span class="note">경험이 생기면 데이터 저장소의 config/keywords.json 내 역량 목록에 추가하세요.</span></section>`;
+      ${cl.length ? `<div class="checklist">${cl.map(x => `<button class="chkBtn" data-act="chk" data-name="${esc(x.name)}" aria-label="${esc(x.name)} 진행 상태: ${esc(x.status)}, 누르면 바뀜"><span>${esc(x.name)}</span><em class="${x.status === '아직 없음' ? '' : 'on'}">${esc(x.status)}</em></button>`).join('')}</div>` : ''}
+      <span class="note">항목을 누르면 아직 없음 → 준비 중 → 진행 중으로 바뀌어요. 경험이 생기면 내 역량에 추가하세요.</span>
+      <button class="link" data-act="editKeywords">키워드·내 역량 편집 →</button></section>`;
     if (m.experience && m.experience.length) {
       const tot = m.experience.reduce((s, x) => s + x.count, 0);
       h += `<section class="card"><h2>요구 경력 분포</h2>
@@ -666,20 +714,20 @@
   }
   function viewSettings() {
     const f = formState();
-    const top = S.stack.length > 1 ? backHeader('설정') : `<header class="hd"><div class="stack"><span class="meta">읽기 전용 대시보드</span><h1>오늘의 레이더</h1></div></header>`;
+    const top = S.stack.length > 1 ? backHeader('설정') : `<header class="hd"><div class="stack"><span class="meta">개인 이직 대시보드</span><h1>오늘의 레이더</h1></div></header>`;
     let h = top;
     const badge = S.mode === 'live' ? '<span class="okBadge on">연결됨</span>' : S.mode === 'sample' ? '<span class="okBadge sample">샘플 보는 중</span>' : '<span class="okBadge off">연결 안 됨</span>';
     h += `<section class="card"><div class="secHd"><h2>데이터 연결</h2>${badge}</div>`;
     if (S.conn && !f.editing) {
-      h += `<div class="summaryCard"><div><div class="t">${esc(S.conn.owner)}/${esc(S.conn.repo)}</div><div class="s">${S.conn.branch !== 'main' ? `${esc(S.conn.branch)} 브랜치 · ` : ''}읽기 전용 토큰 저장됨</div></div>
+      h += `<div class="summaryCard"><div><div class="t">${esc(S.conn.owner)}/${esc(S.conn.repo)}</div><div class="s">${S.conn.branch !== 'main' ? `${esc(S.conn.branch)} 브랜치 · ` : ''}토큰 저장됨</div></div>
         <button class="pillBtn" data-act="editConn">수정</button></div>`;
     } else {
       h += `<label class="f">GitHub 계정<input id="f-owner" data-field="owner" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(f.owner)}" placeholder="계정명"></label>
         <label class="f">데이터 저장소<input id="f-repo" data-field="repo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(f.repo)}" placeholder="비공개 저장소 이름"></label>
-        <label class="f">읽기 전용 토큰<input id="f-token" data-field="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(f.token)}" placeholder="github_pat_…"></label>
+        <label class="f">토큰<input id="f-token" data-field="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(f.token)}" placeholder="github_pat_…"></label>
         <button class="textLink" data-act="advanced" aria-expanded="${f.advanced}">고급 설정${f.branch !== 'main' ? ` (브랜치: ${esc(f.branch)})` : ''}</button>
         ${f.advanced ? `<label class="f">브랜치 (보통 main)<input id="f-branch" data-field="branch" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(f.branch)}" placeholder="main"></label>` : ''}
-        <span class="note">저장소 하나만 고르고 Contents 읽기 권한만 준 fine-grained 토큰을 쓰세요(만료일 지정). 이 기기에만 저장되고 앱 코드에는 들어가지 않아요.</span>
+        <span class="note">저장소 하나만 고르고 Contents: Read and write 권한만 준 fine-grained 토큰을 쓰세요(만료일 지정). 이 기기에만 저장되고 앱 코드에는 들어가지 않아요.</span>
         <p id="testMsg" class="msg ${f.msg ? (f.msg.ok ? 'ok' : 'err') : ''}"${f.msg ? '' : ' hidden'}>${f.msg ? esc(f.msg.text) : ''}</p>
         <div class="btnRow"><button class="btnDark" data-act="testConn" ${f.testing ? 'disabled' : ''}>${f.testing ? '확인 중…' : '연결 테스트'}</button>
           <button id="saveBtn" class="btnLine" data-act="saveConn" ${f.verified ? '' : 'disabled'}>저장</button></div>
@@ -715,14 +763,420 @@
       </div><button class="moreBtn" data-act="reload">지금 다시 불러오기</button></section>`;
     }
     h += `<section class="card"><h2>관심회사·키워드 편집</h2>
-      <p class="hint">관심회사, 키워드, 면접 노트는 이 화면에서 바꾸지 않아요. GitHub 데이터 저장소의 config/ 파일과 data/notes/ 파일을 직접 고치면 다음 수집 때부터 반영돼요.</p>
-      ${S.mode === 'live' ? `<a class="textLink" href="${esc(githubUrl(`tree/${encodeURIComponent(S.conn.branch)}/config`))}" target="_blank" rel="noopener noreferrer">GitHub에서 열기 →</a>` : ''}</section>`;
+      <p class="hint">여기서 고치면 데이터 저장소에 바로 저장돼요. 점수·목록 반영은 1~2분, 새 회사 공고는 다음 날 수집부터 들어와요.</p>
+      <div class="btnRow"><button class="btnLine" data-act="editKeywords">키워드·내 역량</button><button class="btnLine" data-act="editCompany">관심회사 추가</button></div>
+      <span class="note">면접 노트는 회사 카드에서, 비교 가중치는 비교 화면에서 저장해요.</span></section>`;
     if (S.conn || S.mode === 'sample') {
       h += `<section class="sec"><button class="btnDanger" data-act="disconnect">연결 해제 + 이 기기 데이터 지우기</button>
         <span class="note center">토큰과 화면에 불러온 데이터를 함께 지워요</span></section>`;
     }
-    h += `<p class="note center sec">외부 스크립트·폰트를 쓰지 않고, GitHub에서 읽기만 해요.</p>`;
+    h += `<p class="note center sec">외부 스크립트·폰트를 쓰지 않아요. 저장은 설정·노트 파일에만 해요.</p>`;
     return h;
+  }
+
+  /* ───────────── 5-2. 편집 화면 ───────────── */
+  const FORM_VIEWS = ['companyEdit', 'noteEdit', 'keywords'];
+  function isFormView() { return FORM_VIEWS.includes(top().name); }
+  function fInput(label, field, value, o = {}) {
+    return `<label class="f">${label}${o.hint ? ` <span class="note">${o.hint}</span>` : ''}<input data-efield="${field}" type="${o.type || 'text'}"${o.inputmode ? ` inputmode="${o.inputmode}"` : ''} value="${esc(value ?? '')}" placeholder="${esc(o.ph || '')}" maxlength="${o.max || 60}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`;
+  }
+  function fArea(label, field, value, o = {}) {
+    return `<label class="f">${label}${o.hint ? ` <span class="note">${o.hint}</span>` : ''}<textarea data-efield="${field}" rows="${o.rows || 4}" maxlength="${o.max || 4000}" placeholder="${esc(o.ph || '')}">${esc(value ?? '')}</textarea></label>`;
+  }
+  function fSeg(label, field, value, options) {
+    return `<div class="f"><span>${label}</span><div class="seg wide" role="group" aria-label="${esc(label)}">${options.map(([v, l]) =>
+      `<button type="button" class="${String(v) === String(value) ? 'on' : ''}" data-act="seg" data-field="${field}" data-value="${esc(String(v))}" aria-pressed="${String(v) === String(value)}">${esc(l)}</button>`).join('')}</div></div>`;
+  }
+  function editStatus(E) {
+    if (E.error) return `<p class="msg err" role="alert">${esc(E.error)}</p>`;
+    return '';
+  }
+  function saveBtn(act, E) {
+    return `<button class="btnDark" data-act="${act}" ${E.saving ? 'disabled' : ''}>${E.saving ? '저장 중…' : '저장'}</button>`;
+  }
+
+  // 회사 추가·수정
+  function viewCompanyEdit() {
+    const E = S.edit;
+    const title = !E ? '회사' : E.current ? '현재 회사 정보' : E.key ? '회사 정보 수정' : '관심회사 추가';
+    let h = backHeader(title);
+    if (!E || E.type !== 'company') return h + '<div class="sec"><p class="empty">편집할 내용이 없어요.</p></div>';
+    if (E.loading) return h + `<div class="sec">${E.error ? `<p class="msg err">${esc(E.error)}</p>` : '<p class="empty" role="status">불러오는 중이에요…</p>'}</div>`;
+    const f = E.fields;
+    h += `<section class="card">
+      ${fInput('회사 이름', 'name', f.name, { ph: '사람인·DART에 나오는 이름', max: 40 })}
+      ${E.current ? '' : fSeg('구분', 'tier', f.tier, [['1', '1지망'], ['2', '2지망'], ['watch', '지켜보는 곳']])}
+      ${fSeg('상장 여부', 'listed', f.listed, [['true', '상장'], ['false', '비상장'], ['', '모름']])}
+      ${fInput('업종', 'industry', f.industry, { ph: '예: 반도체 부품 세정·코팅', max: 40 })}
+      ${fInput('지역', 'region', f.region, { ph: '예: 경기 평택', max: 30 })}
+      ${fInput(`통근 시간(분, ${esc((S.latest && S.latest.home_region) || '집')} 기준)`, 'commute', f.commute, { type: 'text', inputmode: 'numeric', ph: '예: 50', max: 3 })}
+    </section>
+    <section class="card"><h2>더 정확하게 (선택)</h2>
+      ${E.current ? '' : fInput('사람인 검색 이름', 'saramin_name', f.saramin_name, { hint: '회사 이름과 다르게 검색해야 할 때', max: 40 })}
+      ${fInput('다른 이름', 'aliases', f.aliases, { hint: '쉼표로 구분. 공고의 회사명이 다르게 나올 때', ph: '예: (주)회사, 회사 영문명', max: 200 })}
+      ${fInput('사람인 기업정보 주소', 'saramin_company_url', f.saramin_company_url, { type: 'url', ph: 'https://www.saramin.co.kr/...', max: 300 })}
+      ${fInput('DART 고유번호(8자리)', 'corp_code', f.corp_code, { inputmode: 'numeric', hint: '비우면 상장사는 이름으로 자동으로 찾아요', max: 8 })}
+    </section>
+    <section class="sec">${editStatus(E)}${saveBtn('saveCompany', E)}
+      <span class="note">저장하면 데이터 저장소에 바로 기록돼요. 점수·목록 반영은 1~2분, 새 회사 공고는 다음 날 수집부터예요.</span>
+      ${E.key && !E.current ? '<button class="btnDanger" data-act="removeCompany">관심회사에서 빼기</button><span class="note center">뺀 회사의 지난 공고·노트는 지우지 않고 남겨 둬요.</span>' : ''}
+    </section>`;
+    return h;
+  }
+  async function openCompanyEdit({ key = null, current = false } = {}) {
+    if (key && !KEY_RE.test(key)) return;
+    push({ name: 'companyEdit' });
+    S.edit = { type: 'company', key, current, loading: true, fields: null, error: null };
+    render();
+    try {
+      const wl = await Data.config('watchlist.json') || {};
+      const entry = current ? (wl.current_company || {}) : key ? (wl.companies || []).find(c => c.key === key) : {};
+      if (!entry) throw new Error('관심회사 목록에서 이 회사를 찾지 못했어요.');
+      S.edit.fields = {
+        name: entry.name || '', tier: String(entry.tier ?? '1'),
+        listed: entry.listed == null ? '' : String(entry.listed),
+        industry: entry.industry || '', region: entry.region || '',
+        commute: entry.commute_minutes ?? '', saramin_name: entry.saramin_name || '',
+        aliases: (entry.aliases || []).join(', '), saramin_company_url: entry.saramin_company_url || '',
+        corp_code: entry.corp_code || '',
+      };
+      S.edit.loading = false;
+    } catch (e) {
+      S.edit.error = e.message;
+    }
+    if (top().name === 'companyEdit') render();
+  }
+  function companyFieldsFromForm(f) {
+    const name = String(f.name || '').trim();
+    if (!name) throw new Error('회사 이름을 적어 주세요.');
+    const commute = String(f.commute ?? '').trim();
+    if (commute && !/^\d{1,3}$/.test(commute)) throw new Error('통근 시간은 분 단위 숫자로 적어 주세요.');
+    const url = String(f.saramin_company_url || '').trim();
+    if (url && !safeUrl(url, ['saramin.co.kr'])) throw new Error('사람인 주소는 https://www.saramin.co.kr 로 시작해야 해요.');
+    const corp = String(f.corp_code || '').trim();
+    if (corp && !/^\d{8}$/.test(corp)) throw new Error('DART 고유번호는 숫자 8자리예요.');
+    const aliases = String(f.aliases || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 10);
+    return {
+      name, listed: f.listed === '' ? null : f.listed === 'true',
+      industry: String(f.industry || '').trim() || null, region: String(f.region || '').trim() || null,
+      commute_minutes: commute ? Number(commute) : null,
+      saramin_name: String(f.saramin_name || '').trim() || null, aliases,
+      saramin_company_url: url ? safeUrl(url, ['saramin.co.kr']) : null, corp_code: corp || null,
+    };
+  }
+  function nextKey(keys) {
+    let n = 0;
+    keys.forEach(k => { const m = /^c(\d+)$/.exec(k || ''); if (m) n = Math.max(n, Number(m[1])); });
+    let k;
+    do { n += 1; k = `c${n}`; } while (keys.includes(k));
+    return k;
+  }
+  function emptyCompany(key, fields, tier) {
+    return {
+      key, name: fields.name, tier, listed: fields.listed, industry: fields.industry, region: fields.region,
+      score: null, score_axes: 0, indices: { salary: null, size: null, stability: null, growth: null, fit: null, commute: null },
+      metrics: { avg_salary_won: null, employees: null, avg_tenure_years: null, revenue_growth_pct: null, operating_margin_pct: null,
+        source: null, commute_minutes: fields.commute_minutes, postings_12m: 0, skill_match: null },
+      open_postings: 0, new_postings: 0, has_news: false, season_months: [], next_expected: null,
+    };
+  }
+  async function saveCompany() {
+    const E = S.edit;
+    if (!E || E.saving) return;
+    let fields;
+    try { fields = companyFieldsFromForm(E.fields); } catch (e) { E.error = e.message; render(); return; }
+    const tier = E.fields.tier === 'watch' ? 'watch' : Number(E.fields.tier) === 2 ? 2 : 1;
+    E.saving = true; E.error = null; render();
+    let newKey = null;
+    try {
+      await saveJSON('config/watchlist.json', wl => {
+        wl = wl && typeof wl === 'object' ? wl : {};
+        wl.companies = Array.isArray(wl.companies) ? wl.companies : [];
+        if (E.current) {
+          const cur = wl.current_company || {};
+          wl.current_company = { ...cur, key: cur.key || 'current', ...fields };
+          delete wl.current_company.saramin_name;
+        } else if (E.key) {
+          const i = wl.companies.findIndex(c => c.key === E.key);
+          if (i < 0) throw new Error('그사이 목록에서 빠진 회사예요.');
+          wl.companies[i] = { ...wl.companies[i], ...fields, tier };
+        } else {
+          newKey = nextKey(wl.companies.map(c => c.key).concat([(wl.current_company || {}).key || 'current']));
+          wl.companies.push({ key: newKey, ...fields, tier });
+        }
+        return wl;
+      }, E.current ? '화면에서 편집: 현재 회사' : E.key ? '화면에서 편집: 관심회사 수정' : '화면에서 편집: 관심회사 추가');
+    } catch (e) {
+      E.saving = false; E.error = e.message; render(); return;
+    }
+    // 화면에 바로 반영(점수 등은 재분석 후 갱신)
+    const L = S.latest;
+    if (L) {
+      if (E.current) {
+        L.current = L.current || {};
+        Object.assign(L.current, { name: fields.name, listed: fields.listed, industry: fields.industry, region: fields.region });
+        L.current.metrics = { ...(L.current.metrics || {}), commute_minutes: fields.commute_minutes };
+      } else if (E.key) {
+        const c = companyByKey(E.key);
+        if (c) {
+          Object.assign(c, { name: fields.name, tier, listed: fields.listed, industry: fields.industry, region: fields.region });
+          c.metrics = { ...(c.metrics || {}), commute_minutes: fields.commute_minutes };
+        }
+        const st = S.details.get(E.key);
+        if (st && st.summary) {
+          Object.assign(st.summary, { name: fields.name, tier, listed: fields.listed, industry: fields.industry, region: fields.region });
+          st.summary.metrics = { ...(st.summary.metrics || {}), commute_minutes: fields.commute_minutes };
+        }
+      } else if (newKey) {
+        L.companies.push(emptyCompany(newKey, fields, tier));
+        L.counts.watch_companies = L.companies.length;
+      }
+    }
+    S.edit = null;
+    scheduleRefresh();
+    history.back();
+    toast(newKey ? '추가했어요. 공고는 다음 수집부터 들어와요.' : '저장했어요. 점수 반영은 1~2분 걸려요.');
+  }
+  async function removeCompany() {
+    const E = S.edit;
+    if (!E || !E.key || E.saving) return;
+    const key = E.key;
+    E.saving = true; E.error = null; render();
+    let removed = null, index = -1;
+    try {
+      await saveJSON('config/watchlist.json', wl => {
+        const list = (wl && Array.isArray(wl.companies)) ? wl.companies : [];
+        index = list.findIndex(c => c.key === key);
+        if (index < 0) throw new Error('그사이 목록에서 이미 빠졌어요.');
+        removed = list.splice(index, 1)[0];
+        return wl;
+      }, '화면에서 편집: 관심회사 빼기');
+    } catch (e) {
+      E.saving = false; E.error = e.message; render(); return;
+    }
+    const L = S.latest;
+    let localIdx = -1, localObj = null;
+    if (L) {
+      localIdx = L.companies.findIndex(c => c.key === key);
+      if (localIdx >= 0) localObj = L.companies.splice(localIdx, 1)[0];
+      L.counts.watch_companies = L.companies.length;
+    }
+    if (S.cmp.keys) S.cmp.keys = S.cmp.keys.filter(k => k !== key);
+    S.details.delete(key);
+    S.edit = null;
+    scheduleRefresh();
+    goRoot();
+    toast(`${removed.name || '회사'}를 관심회사에서 뺐어요.`, {
+      label: '되돌리기',
+      run: async () => {
+        try {
+          await saveJSON('config/watchlist.json', wl => {
+            wl = wl && typeof wl === 'object' ? wl : {};
+            wl.companies = Array.isArray(wl.companies) ? wl.companies : [];
+            if (!wl.companies.some(c => c.key === removed.key)) wl.companies.splice(Math.min(index, wl.companies.length), 0, removed);
+            return wl;
+          }, '화면에서 편집: 관심회사 빼기 취소');
+          if (L && localObj && !companyByKey(key)) L.companies.splice(Math.min(localIdx, L.companies.length), 0, localObj);
+          if (L) L.counts.watch_companies = L.companies.length;
+          scheduleRefresh();
+          if (!isFormView()) render();
+          toast('되돌렸어요.');
+        } catch (e) { toast(e.message); }
+      },
+    });
+  }
+
+  // 면접 노트
+  function viewNoteEdit() {
+    const E = S.edit;
+    const c = E && companyByKey(E.key);
+    let h = backHeader(c ? `${c.name} 노트` : '면접 준비 노트');
+    if (!E || E.type !== 'note') return h + '<div class="sec"><p class="empty">편집할 내용이 없어요.</p></div>';
+    if (E.loading) return h + `<div class="sec">${E.error ? `<p class="msg err">${esc(E.error)}</p>` : '<p class="empty" role="status">불러오는 중이에요…</p>'}</div>`;
+    const f = E.fields;
+    h += `<section class="card">
+      ${fArea('사업 요약', 'business_summary', f.business_summary, { rows: 4, ph: '주력 사업, 고객사, 최근 이슈' })}
+      ${fArea('내 경험과 연결할 점', 'my_connections', f.my_connections, { rows: 4, hint: '한 줄에 하나씩' })}
+      ${fArea('예상 질문', 'expected_questions', f.expected_questions, { rows: 4, hint: '한 줄에 하나씩' })}
+      ${fArea('메모', 'memo', f.memo, { rows: 3 })}
+    </section><section class="sec">${editStatus(E)}${saveBtn('saveNote', E)}</section>`;
+    return h;
+  }
+  async function openNoteEdit(key) {
+    if (!KEY_RE.test(key)) return;
+    push({ name: 'noteEdit', key });
+    S.edit = { type: 'note', key, loading: true, fields: null, error: null };
+    render();
+    try {
+      const n = await Data.notes(key) || {};
+      const lines = v => Array.isArray(v) ? v.join('\n') : (v || '');
+      S.edit.fields = { business_summary: n.business_summary || '', my_connections: lines(n.my_connections), expected_questions: lines(n.expected_questions), memo: n.memo || '' };
+      S.edit.loading = false;
+    } catch (e) { S.edit.error = e.message; }
+    if (top().name === 'noteEdit') render();
+  }
+  async function saveNote() {
+    const E = S.edit;
+    if (!E || E.saving) return;
+    const f = E.fields, key = E.key;
+    const toLines = v => String(v || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 30);
+    E.saving = true; E.error = null; render();
+    let saved;
+    try {
+      saved = await saveJSON(`data/notes/${key}.json`, prev => ({
+        ...(prev && typeof prev === 'object' && !Array.isArray(prev) ? prev : {}),
+        company_key: key, updated_at: kstDateKey(),
+        business_summary: String(f.business_summary || '').trim(),
+        my_connections: toLines(f.my_connections), expected_questions: toLines(f.expected_questions),
+        memo: String(f.memo || '').trim(),
+      }), '화면에서 편집: 면접 노트');
+    } catch (e) { E.saving = false; E.error = e.message; render(); return; }
+    const d = S.details.get(key);
+    if (d) d.notes = saved;
+    S.edit = null;
+    history.back();
+    toast('노트를 저장했어요.');
+  }
+
+  // 키워드·내 역량
+  const KW_LISTS = [
+    ['search', '검색 키워드', '사람인에서 이 말로 공고를 찾아요.'],
+    ['skills', '내 역량', '공고의 요구 역량과 비교해 "내 경험 n/m"과 직무 적합도를 계산해요.'],
+    ['exclude', '제외 키워드', '공고 제목·직무에 이 말이 있으면 화면과 분석에서 빼요(기록은 보관).'],
+  ];
+  function viewKeywords() {
+    const E = S.edit;
+    let h = backHeader('키워드·내 역량');
+    if (!E || E.type !== 'kw') return h + '<div class="sec"><p class="empty">편집할 내용이 없어요.</p></div>';
+    if (E.loading) return h + `<div class="sec">${E.error ? `<p class="msg err">${esc(E.error)}</p>` : '<p class="empty" role="status">불러오는 중이에요…</p>'}</div>`;
+    const f = E.fields;
+    for (const [list, title, help] of KW_LISTS) {
+      const items = f[list];
+      h += `<section class="card"><div class="secHd"><h2>${title}</h2><span class="note">${items.length}개</span></div>
+        <span class="note">${help}</span>
+        <div class="kws">${items.length ? items.map((t, i) => `<span class="kwchip">${esc(t)}<button data-act="kwDel" data-list="${list}" data-i="${i}" aria-label="${esc(t)} 빼기">×</button></span>`).join('') : '<span class="note">없음</span>'}</div>
+        <div class="addRow"><input id="kw-in-${list}" data-kwlist="${list}" type="text" maxlength="60" placeholder="추가할 말 (쉼표로 여러 개)" autocomplete="off" aria-label="${title} 추가">
+          <button class="btnLine" data-act="kwAdd" data-list="${list}">추가</button></div>
+        ${list === 'search' ? `<span class="note">예상 사람인 호출: (검색어 ${items.length} + 관심회사 ${companies().length}) × 최대 ${E.maxPages}쪽 = 최대 ${(items.length + companies().length) * E.maxPages}회 / 하루 ${E.budget}회${(items.length + companies().length) * E.maxPages > E.budget ? ' — <b class="c-orange">예산을 넘으면 일부 검색어는 다음 날로 밀려요</b>' : ''}</span>` : ''}
+      </section>`;
+    }
+    h += `<section class="sec">${editStatus(E)}${saveBtn('saveKeywords', E)}<span class="note">점수·일치 표시는 1~2분 뒤, 새 검색어의 공고는 다음 수집부터 반영돼요.</span></section>`;
+    return h;
+  }
+  async function openKeywords() {
+    push({ name: 'keywords' });
+    S.edit = { type: 'kw', loading: true, fields: null, error: null, budget: 450, maxPages: 3 };
+    render();
+    try {
+      const kw = await Data.config('keywords.json') || {};
+      const arr = v => Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
+      S.edit.fields = { search: arr(kw.search_keywords), skills: arr(kw.my_skills), exclude: arr(kw.exclude_keywords) };
+      const sa = kw.saramin || {};
+      S.edit.budget = Math.min(Number(sa.daily_budget) || 450, 500);
+      S.edit.maxPages = Number(sa.max_pages_per_query) || 3;
+      S.edit.loading = false;
+    } catch (e) { S.edit.error = e.message; }
+    if (top().name === 'keywords') render();
+  }
+  function kwAdd(list) {
+    const E = S.edit;
+    const input = document.getElementById(`kw-in-${list}`);
+    if (!E || !input) return;
+    const items = E.fields[list];
+    const add = input.value.split(',').map(x => x.trim().replace(/\s+/g, ' ')).filter(Boolean);
+    for (const t of add) {
+      if (t.length > 30) { E.error = '한 항목은 30자까지 적을 수 있어요.'; continue; }
+      if (items.length >= 40) { E.error = '항목은 40개까지예요.'; break; }
+      if (!items.some(x => x.toLowerCase() === t.toLowerCase())) items.push(t);
+    }
+    render();
+    const again = document.getElementById(`kw-in-${list}`);
+    if (again) again.focus();
+  }
+  async function saveKeywords() {
+    const E = S.edit;
+    if (!E || E.saving) return;
+    const f = E.fields;
+    E.saving = true; E.error = null; render();
+    try {
+      await saveJSON('config/keywords.json', kw => {
+        kw = kw && typeof kw === 'object' && !Array.isArray(kw) ? kw : {};
+        kw.search_keywords = f.search.slice(); kw.my_skills = f.skills.slice(); kw.exclude_keywords = f.exclude.slice();
+        return kw;
+      }, '화면에서 편집: 키워드·내 역량');
+    } catch (e) { E.saving = false; E.error = e.message; render(); return; }
+    if (S.latest) Object.assign(S.latest, { search_keywords: f.search.slice(), my_skills: f.skills.slice(), exclude_keywords: f.exclude.slice() });
+    S.edit = null;
+    scheduleRefresh();
+    history.back();
+    toast('저장했어요. 일치 표시는 1~2분 뒤 갱신돼요.');
+  }
+
+  // 가중치 기본값 저장
+  async function saveWeights(btn) {
+    if (btn) btn.disabled = true;
+    const w = { ...weights() };
+    try {
+      await saveJSON('config/scoring.json', sc => {
+        sc = sc && typeof sc === 'object' && !Array.isArray(sc) ? sc : {};
+        sc.weights = w;
+        return sc;
+      }, '화면에서 편집: 비교 가중치');
+      if (S.latest) S.latest.weights = { ...w };
+      scheduleRefresh();
+      toast('기본 가중치로 저장했어요. 목록 점수는 1~2분 뒤 갱신돼요.');
+    } catch (e) { toast(e.message); }
+    if (btn) btn.disabled = false;
+  }
+
+  // 체크리스트 진행 상태(연달아 누르면 1.5초 뒤 한 번에 저장)
+  const CHK_ORDER = ['아직 없음', '준비 중', '진행 중'];
+  let chkTimer = null;
+  function cycleChecklist(name) {
+    if (S.mode !== 'live') { toast('샘플에서는 저장할 수 없어요.'); return; }
+    const L = S.latest;
+    if (!L) return;
+    L.checklist = (L.checklist || []).map(x => typeof x === 'string' ? { name: x, status: '아직 없음' } : x);
+    const item = L.checklist.find(x => x.name === name);
+    if (!item) return;
+    item.status = CHK_ORDER[(CHK_ORDER.indexOf(item.status) + 1) % CHK_ORDER.length];
+    S.chkPending[name] = item.status;
+    render();
+    clearTimeout(chkTimer);
+    chkTimer = setTimeout(async () => {
+      const pending = S.chkPending; S.chkPending = {};
+      try {
+        await saveJSON('config/keywords.json', kw => {
+          kw = kw && typeof kw === 'object' && !Array.isArray(kw) ? kw : {};
+          kw.checklist_status = { ...(kw.checklist_status || {}), ...pending };
+          return kw;
+        }, '화면에서 편집: 체크리스트 상태');
+        toast('진행 상태를 저장했어요.');
+      } catch (e) { toast(e.message); }
+    }, 1500);
+  }
+
+  // 설정 저장 뒤 재분석 결과가 올라오면 화면 데이터를 다시 받음(자동, 최대 5번)
+  let refreshTimer = null;
+  function scheduleRefresh() {
+    S.cfgSavedAt = Date.now(); S.refreshTries = 0;
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(tryRefresh, 60000);
+  }
+  async function tryRefresh() {
+    if (S.mode !== 'live') return;
+    S.refreshTries += 1;
+    try {
+      const L = await Data.latest();
+      const gen = Date.parse(L && L.generated_at);
+      if (L && gen >= S.cfgSavedAt - 5000) {
+        S.latest = L; S.loadedAt = Date.now(); S.details.clear();
+        if (!isFormView()) render();
+        toast('바꾼 설정이 화면에 반영됐어요.');
+        return;
+      }
+    } catch (e) { /* 다음에 다시 시도 */ }
+    if (S.refreshTries < 5) refreshTimer = setTimeout(tryRefresh, 45000);
   }
 
   /* ───────────── 렌더 ───────────── */
@@ -740,6 +1194,9 @@
       case 'company': body = viewCompany(v.key); break;
       case 'compare': body = viewCompare(); break;
       case 'settings': body = viewSettings(); break;
+      case 'companyEdit': body = viewCompanyEdit(); break;
+      case 'noteEdit': body = viewNoteEdit(); break;
+      case 'keywords': body = viewKeywords(); break;
       default: body = viewHome(); tab = 'home';
     }
     app.innerHTML = `<main class="screen${tab ? '' : ' noTab'}">${body}</main>${tab ? tabbar(tab) : ''}`;
@@ -751,12 +1208,25 @@
     root.querySelectorAll('[data-h]').forEach(el => { el.style.height = Math.max(0, Math.min(100, Number(el.dataset.h) || 0)) + '%'; });
     root.querySelectorAll('[data-cols]').forEach(el => { el.style.gridTemplateColumns = `repeat(${Number(el.dataset.cols) || 1}, minmax(0, 1fr))`; });
   }
-  let toastTimer = null;
-  function toast(msg) {
+  let toastTimer = null, toastAction = null;
+  function toast(msg, action) {
     const t = document.getElementById('toast');
-    t.textContent = msg; t.classList.add('show');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    t.textContent = '';
+    const span = document.createElement('span'); span.textContent = msg; t.appendChild(span);
+    toastAction = action || null;
+    if (action) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label; t.appendChild(b);
+      t.classList.add('act');
+    } else t.classList.remove('act');
+    t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.classList.remove('show', 'act'); toastAction = null; }, action ? 6000 : 2600);
   }
+  document.getElementById('toast').addEventListener('click', e => {
+    if (!e.target.closest('button') || !toastAction) return;
+    const a = toastAction; toastAction = null;
+    document.getElementById('toast').classList.remove('show', 'act');
+    a.run();
+  });
 
   /* ───────────── 6. 이동·이벤트 ───────────── */
   function push(view) {
@@ -769,12 +1239,19 @@
     S.stack = [{ name }];
     render(); window.scrollTo(0, 0);
   }
-  window.addEventListener('popstate', () => {
-    if (S.stack.length > 1) {
-      S.stack.pop(); render();
+  window.addEventListener('popstate', e => {
+    const depth = e.state && typeof e.state.depth === 'number' ? e.state.depth : 0;
+    if (depth < S.stack.length - 1) {
+      S.stack = S.stack.slice(0, depth + 1);
+      if (!isFormView()) S.edit = null;
+      render();
       const y = top().scroll || 0; window.scrollTo(0, y);
     }
   });
+  function goRoot() {
+    const back = S.stack.length - 1;
+    if (back > 0) history.go(-back); else render();
+  }
 
   async function openCompany(key) {
     if (!KEY_RE.test(key) || !companyByKey(key)) return;
@@ -797,7 +1274,8 @@
 
   async function load() {
     if (S.mode === 'none') return;
-    S.loading = true; S.error = null; render();
+    S.loading = true; S.error = null;
+    if (!isFormView()) render();
     try {
       const L = await Data.latest();
       if (!L) throw new Error('data/latest.json이 아직 없어요. 데이터 저장소에서 첫 수집(Actions)이 끝나면 보여요.');
@@ -806,7 +1284,8 @@
     } catch (e) {
       S.error = e.message;
     } finally {
-      S.loading = false; render();
+      S.loading = false;
+      if (!isFormView()) render();
     }
   }
 
@@ -832,9 +1311,23 @@
       case 'sort': { const order = ['recent', 'deadline', 'match']; S.pf.sort = order[(order.indexOf(S.pf.sort) + 1) % order.length]; refreshPostings(); break; }
       case 'more': S.pf.limit += 30; refreshPostings(); break;
       case 'mwin': S.mwin = el.dataset.win; render(); break;
-      case 'addCompany':
-        if (S.mode === 'live') window.open(githubUrl(`edit/${encodeURIComponent(S.conn.branch)}/config/watchlist.json`), '_blank', 'noopener,noreferrer');
-        else toast('샘플에서는 편집할 수 없어요. 연결 후 GitHub에서 편집해요.');
+      case 'addCompany': openCompanyEdit({}); break;
+      case 'editCompany': openCompanyEdit({ key: el.dataset.key || null, current: el.dataset.current === '1' }); break;
+      case 'saveCompany': saveCompany(); break;
+      case 'removeCompany': removeCompany(); break;
+      case 'editNote': openNoteEdit(el.dataset.key); break;
+      case 'saveNote': saveNote(); break;
+      case 'editKeywords': openKeywords(); break;
+      case 'kwAdd': kwAdd(el.dataset.list); break;
+      case 'kwDel': if (S.edit && S.edit.fields) { S.edit.fields[el.dataset.list].splice(Number(el.dataset.i), 1); render(); } break;
+      case 'saveKeywords': saveKeywords(); break;
+      case 'saveWeights': saveWeights(el); break;
+      case 'chk': cycleChecklist(el.dataset.name); break;
+      case 'seg':
+        if (S.edit && S.edit.fields) {
+          S.edit.fields[el.dataset.field] = el.dataset.value;
+          el.parentElement.querySelectorAll('button').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+        }
         break;
       case 'cmpRemove': S.cmp.keys = cmpKeys().filter(k => k !== el.dataset.key); render(); break;
       case 'cmpPick': S.cmp.picking = !S.cmp.picking; render(); break;
@@ -870,12 +1363,17 @@
       const sc = document.getElementById('cmpScores'); if (sc) sc.innerHTML = scoresHtml();
       return;
     }
+    if (el.dataset.efield && S.edit && S.edit.fields) { S.edit.fields[el.dataset.efield] = el.value; return; }
     if (el.dataset.field && S.form) {
       S.form[el.dataset.field] = el.value;
       S.form.verified = false; S.form.msg = null;
       const sb = document.getElementById('saveBtn'); if (sb) sb.disabled = true;
       const m = document.getElementById('testMsg'); if (m) { m.hidden = true; m.textContent = ''; }
     }
+  });
+  app.addEventListener('keydown', e => {
+    const el = e.target;
+    if (e.key === 'Enter' && el.dataset && el.dataset.kwlist) { e.preventDefault(); kwAdd(el.dataset.kwlist); }
   });
   function formCfg() {
     const f = S.form;

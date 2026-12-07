@@ -334,13 +334,13 @@
   },
   {
    "count": 4,
-   "mine": true,
-   "name": "샘플역량3"
+   "mine": false,
+   "name": "샘플역량6"
   },
   {
    "count": 4,
-   "mine": false,
-   "name": "샘플역량6"
+   "mine": true,
+   "name": "샘플역량3"
   },
   {
    "count": 3,
