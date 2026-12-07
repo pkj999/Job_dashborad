@@ -268,3 +268,26 @@ button { cursor: pointer; }
 #toast.show { opacity: 1; }
 
 @media (min-width: 520px) { .tabbar { left: 50%; transform: translateX(-50%); max-width: 480px; } }
+
+/* ── 화면 안 편집 ── */
+.miniBtn { min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 700; flex: none; }
+.base .top { align-items: center; }
+.card.dark .miniBtn { background: transparent; color: #FFFFFF; border-color: rgba(255,255,255,.3); }
+.f textarea { font-size: 16px; line-height: 1.5; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; color: var(--ink); background: var(--card); width: 100%; resize: vertical; font-family: inherit; }
+.f input:focus, .f textarea:focus, .addRow input:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+.f .note { font-weight: 400; }
+.seg.wide button { flex: 1; min-height: 42px; }
+.kwchip { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; padding-left: 12px; height: 40px; border-radius: 20px; background: var(--line2); color: var(--ink); }
+.kwchip button { width: 40px; height: 40px; border: 0; background: none; color: var(--sub); font-size: 18px; border-radius: 20px; }
+.addRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.addRow input { font-size: 16px; height: 48px; border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; color: var(--ink); background: var(--card); width: 100%; }
+.addRow .btnLine { padding: 0 18px; }
+.sec .btnDark, .sec .btnDanger { width: 100%; }
+.sec > .btnDark + .note, .sec > .btnDanger + .note { display: block; margin-top: 8px; }
+.sec > .btnDanger { margin-top: 18px; }
+.checklist .chkBtn { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18); background: transparent; color: inherit; font-size: 14px; text-align: left; }
+.checklist .chkBtn span { display: inline; }
+.checklist .chkBtn em { flex: none; }
+.checklist .chkBtn em.on { color: #6EE7B7; }
+#toast.act { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding-right: 6px; }
+#toast.act button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(255,255,255,.15); color: #FFFFFF; font-weight: 700; font-size: 14px; flex: none; }

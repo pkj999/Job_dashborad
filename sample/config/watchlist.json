@@ -1,0 +1,79 @@
+{
+ "companies": [
+  {
+   "aliases": [],
+   "commute_minutes": 50,
+   "corp_code": "99999991",
+   "industry": "샘플업종",
+   "key": "s1",
+   "listed": true,
+   "name": "샘플회사A",
+   "region": "샘플지역",
+   "tier": 1
+  },
+  {
+   "aliases": [],
+   "commute_minutes": 70,
+   "corp_code": "99999992",
+   "industry": "샘플업종",
+   "key": "s2",
+   "listed": true,
+   "name": "샘플회사B",
+   "region": "샘플지역",
+   "tier": 1
+  },
+  {
+   "aliases": [],
+   "commute_minutes": 35,
+   "corp_code": "99999993",
+   "industry": "샘플업종",
+   "key": "s3",
+   "listed": true,
+   "name": "샘플회사C",
+   "region": "샘플지역",
+   "tier": 2
+  },
+  {
+   "aliases": [],
+   "commute_minutes": null,
+   "corp_code": null,
+   "industry": "샘플업종",
+   "key": "s4",
+   "listed": false,
+   "name": "샘플회사D",
+   "region": "샘플지역",
+   "tier": 2
+  },
+  {
+   "aliases": [],
+   "commute_minutes": null,
+   "corp_code": null,
+   "industry": null,
+   "key": "s5",
+   "listed": false,
+   "name": "샘플회사E",
+   "region": null,
+   "tier": "watch"
+  },
+  {
+   "aliases": [],
+   "commute_minutes": null,
+   "corp_code": null,
+   "industry": null,
+   "key": "s6",
+   "listed": false,
+   "name": "샘플회사F",
+   "region": null,
+   "tier": "watch"
+  }
+ ],
+ "current_company": {
+  "commute_minutes": 40,
+  "corp_code": "99999990",
+  "industry": "샘플업종",
+  "key": "current",
+  "listed": true,
+  "name": "현재회사(샘플)",
+  "region": "샘플지역"
+ }
+}
