@@ -1,0 +1,3132 @@
+{
+ "checklist": [
+  "샘플역량7",
+  "샘플역량10",
+  "샘플역량12",
+  "샘플역량8",
+  "샘플역량6",
+  "샘플역량9"
+ ],
+ "collect_date": "2026-12-07",
+ "companies": [
+  {
+   "has_news": false,
+   "indices": {
+    "commute": 80,
+    "fit": 143,
+    "growth": 108,
+    "salary": 126,
+    "size": 150,
+    "stability": 137
+   },
+   "industry": "샘플업종",
+   "key": "s1",
+   "listed": true,
+   "metrics": {
+    "avg_salary_won": 78000000,
+    "avg_tenure_years": 11.2,
+    "commute_minutes": 50,
+    "employees": 1200,
+    "operating_margin_pct": 10.7,
+    "postings_12m": 2,
+    "revenue_growth_pct": 12.0,
+    "skill_match": {
+     "mine": 5,
+     "total": 7
+    },
+    "source": "DART 2025 사업보고서"
+   },
+   "name": "샘플회사A",
+   "new_postings": 0,
+   "next_expected": {
+    "basis": "recurring_month",
+    "month": "2027-03",
+    "part": "초"
+   },
+   "open_postings": 0,
+   "region": "샘플지역",
+   "score": 123,
+   "score_axes": 5,
+   "season_months": [
+    3,
+    9
+   ],
+   "tier": 1
+  },
+  {
+   "has_news": false,
+   "indices": {
+    "commute": 57,
+    "fit": 75,
+    "growth": 94,
+    "salary": 115,
+    "size": 135,
+    "stability": 109
+   },
+   "industry": "샘플업종",
+   "key": "s2",
+   "listed": true,
+   "metrics": {
+    "avg_salary_won": 71000000,
+    "avg_tenure_years": 7.5,
+    "commute_minutes": 70,
+    "employees": 800,
+    "operating_margin_pct": 7.6,
+    "postings_12m": 3,
+    "revenue_growth_pct": 5.0,
+    "skill_match": {
+     "mine": 3,
+     "total": 8
+    },
+    "source": "DART 2025 사업보고서"
+   },
+   "name": "샘플회사B",
+   "new_postings": 0,
+   "next_expected": {
+    "basis": "recurring_month",
+    "month": "2027-01",
+    "part": "중순"
+   },
+   "open_postings": 0,
+   "region": "샘플지역",
+   "score": 96,
+   "score_axes": 5,
+   "season_months": [
+    1,
+    5,
+    9
+   ],
+   "tier": 1
+  },
+  {
+   "has_news": false,
+   "indices": {
+    "commute": 114,
+    "fit": 25,
+    "growth": 124,
+    "salary": 103,
+    "size": 115,
+    "stability": 90
+   },
+   "industry": "샘플업종",
+   "key": "s3",
+   "listed": true,
+   "metrics": {
+    "avg_salary_won": 64000000,
+    "avg_tenure_years": 6.0,
+    "commute_minutes": 35,
+    "employees": 450,
+    "operating_margin_pct": 8.3,
+    "postings_12m": 2,
+    "revenue_growth_pct": 20.0,
+    "skill_match": {
+     "mine": 1,
+     "total": 8
+    },
+    "source": "DART 2025 사업보고서"
+   },
+   "name": "샘플회사C",
+   "new_postings": 0,
+   "next_expected": {
+    "basis": "interval",
+    "month": "2027-08",
+    "part": "초"
+   },
+   "open_postings": 1,
+   "region": "샘플지역",
+   "score": 90,
+   "score_axes": 5,
+   "season_months": [
+    5,
+    6,
+    11
+   ],
+   "tier": 2
+  },
+  {
+   "has_news": false,
+   "indices": {
+    "commute": null,
+    "fit": 0,
+    "growth": null,
+    "salary": null,
+    "size": null,
+    "stability": null
+   },
+   "industry": "샘플업종",
+   "key": "s4",
+   "listed": false,
+   "metrics": {
+    "avg_salary_won": null,
+    "avg_tenure_years": null,
+    "commute_minutes": null,
+    "employees": null,
+    "operating_margin_pct": null,
+    "postings_12m": 1,
+    "revenue_growth_pct": null,
+    "skill_match": {
+     "mine": 0,
+     "total": 3
+    },
+    "source": null
+   },
+   "name": "샘플회사D",
+   "new_postings": 1,
+   "next_expected": null,
+   "open_postings": 1,
+   "region": "샘플지역",
+   "score": 0,
+   "score_axes": 1,
+   "season_months": [],
+   "tier": 2
+  },
+  {
+   "has_news": false,
+   "indices": {
+    "commute": null,
+    "fit": null,
+    "growth": null,
+    "salary": null,
+    "size": null,
+    "stability": null
+   },
+   "industry": null,
+   "key": "s5",
+   "listed": false,
+   "metrics": {
+    "avg_salary_won": null,
+    "avg_tenure_years": null,
+    "commute_minutes": null,
+    "employees": null,
+    "operating_margin_pct": null,
+    "postings_12m": 0,
+    "revenue_growth_pct": null,
+    "skill_match": null,
+    "source": null
+   },
+   "name": "샘플회사E",
+   "new_postings": 0,
+   "next_expected": null,
+   "open_postings": 0,
+   "region": null,
+   "score": null,
+   "score_axes": 0,
+   "season_months": [],
+   "tier": "watch"
+  },
+  {
+   "has_news": false,
+   "indices": {
+    "commute": null,
+    "fit": null,
+    "growth": null,
+    "salary": null,
+    "size": null,
+    "stability": null
+   },
+   "industry": null,
+   "key": "s6",
+   "listed": false,
+   "metrics": {
+    "avg_salary_won": null,
+    "avg_tenure_years": null,
+    "commute_minutes": null,
+    "employees": null,
+    "operating_margin_pct": null,
+    "postings_12m": 0,
+    "revenue_growth_pct": null,
+    "skill_match": null,
+    "source": null
+   },
+   "name": "샘플회사F",
+   "new_postings": 0,
+   "next_expected": null,
+   "open_postings": 0,
+   "region": null,
+   "score": null,
+   "score_axes": 0,
+   "season_months": [],
+   "tier": "watch"
+  }
+ ],
+ "counts": {
+  "closed_kept": 80,
+  "closing_soon": 1,
+  "new": 1,
+  "open": 5,
+  "watch_companies": 6
+ },
+ "current": {
+  "indices": {
+   "commute": 100,
+   "fit": 100,
+   "growth": 100,
+   "salary": 100,
+   "size": 100,
+   "stability": 100
+  },
+  "industry": "샘플업종",
+  "key": "current",
+  "listed": true,
+  "metrics": {
+   "avg_salary_won": 62000000,
+   "avg_tenure_years": 9.1,
+   "commute_minutes": 40,
+   "employees": 300,
+   "operating_margin_pct": 6.5,
+   "revenue_growth_pct": 8.0,
+   "source": "DART 2025 사업보고서"
+  },
+  "name": "현재회사(샘플)",
+  "region": "샘플지역",
+  "score": 100,
+  "score_axes": 5
+ },
+ "generated_at": "2026-12-07T18:05:06+09:00",
+ "home_region": "인천",
+ "market": {
+  "12m": {
+   "experience": [
+    {
+     "bucket": "신입",
+     "count": 13
+    },
+    {
+     "bucket": "1~3년",
+     "count": 11
+    },
+    {
+     "bucket": "3~5년",
+     "count": 13
+    },
+    {
+     "bucket": "5~10년",
+     "count": 28
+    },
+    {
+     "bucket": "10년 이상",
+     "count": 15
+    }
+   ],
+   "job_share": [
+    {
+     "count": 22,
+     "name": "샘플직무라",
+     "pct": 27.5
+    },
+    {
+     "count": 21,
+     "name": "샘플직무가",
+     "pct": 26.2
+    },
+    {
+     "count": 20,
+     "name": "샘플직무다",
+     "pct": 25.0
+    },
+    {
+     "count": 17,
+     "name": "샘플직무나",
+     "pct": 21.2
+    }
+   ],
+   "mom_change": -4,
+   "monthly": [
+    {
+     "count": 7,
+     "month": "2026-01"
+    },
+    {
+     "count": 8,
+     "month": "2026-02"
+    },
+    {
+     "count": 13,
+     "month": "2026-03"
+    },
+    {
+     "count": 5,
+     "month": "2026-04"
+    },
+    {
+     "count": 7,
+     "month": "2026-05"
+    },
+    {
+     "count": 4,
+     "month": "2026-06"
+    },
+    {
+     "count": 5,
+     "month": "2026-07"
+    },
+    {
+     "count": 10,
+     "month": "2026-08"
+    },
+    {
+     "count": 11,
+     "month": "2026-09"
+    },
+    {
+     "count": 4,
+     "month": "2026-10"
+    },
+    {
+     "count": 5,
+     "month": "2026-11"
+    },
+    {
+     "count": 1,
+     "month": "2026-12"
+    }
+   ],
+   "peak_month": "2026-03",
+   "prev_month": 5,
+   "this_month": 1,
+   "top_skills": [
+    {
+     "count": 29,
+     "mine": false,
+     "name": "샘플역량7"
+    },
+    {
+     "count": 28,
+     "mine": true,
+     "name": "샘플역량4"
+    },
+    {
+     "count": 26,
+     "mine": true,
+     "name": "샘플역량5"
+    },
+    {
+     "count": 25,
+     "mine": false,
+     "name": "샘플역량10"
+    },
+    {
+     "count": 25,
+     "mine": true,
+     "name": "샘플역량3"
+    },
+    {
+     "count": 25,
+     "mine": false,
+     "name": "샘플역량12"
+    },
+    {
+     "count": 24,
+     "mine": true,
+     "name": "샘플역량2"
+    },
+    {
+     "count": 23,
+     "mine": false,
+     "name": "샘플역량8"
+    },
+    {
+     "count": 21,
+     "mine": false,
+     "name": "샘플역량6"
+    },
+    {
+     "count": 20,
+     "mine": false,
+     "name": "샘플역량9"
+    },
+    {
+     "count": 20,
+     "mine": true,
+     "name": "샘플역량1"
+    },
+    {
+     "count": 18,
+     "mine": false,
+     "name": "샘플역량11"
+    }
+   ],
+   "total": 80
+  },
+  "3m": {
+   "experience": [
+    {
+     "bucket": "신입",
+     "count": 3
+    },
+    {
+     "bucket": "1~3년",
+     "count": 3
+    },
+    {
+     "bucket": "3~5년",
+     "count": 1
+    },
+    {
+     "bucket": "5~10년",
+     "count": 1
+    },
+    {
+     "bucket": "10년 이상",
+     "count": 2
+    }
+   ],
+   "job_share": [
+    {
+     "count": 5,
+     "name": "샘플직무라",
+     "pct": 50.0
+    },
+    {
+     "count": 3,
+     "name": "샘플직무가",
+     "pct": 30.0
+    },
+    {
+     "count": 1,
+     "name": "샘플직무나",
+     "pct": 10.0
+    },
+    {
+     "count": 1,
+     "name": "샘플직무다",
+     "pct": 10.0
+    }
+   ],
+   "mom_change": -4,
+   "monthly": [
+    {
+     "count": 4,
+     "month": "2026-10"
+    },
+    {
+     "count": 5,
+     "month": "2026-11"
+    },
+    {
+     "count": 1,
+     "month": "2026-12"
+    }
+   ],
+   "peak_month": "2026-11",
+   "prev_month": 5,
+   "this_month": 1,
+   "top_skills": [
+    {
+     "count": 4,
+     "mine": false,
+     "name": "샘플역량8"
+    },
+    {
+     "count": 4,
+     "mine": true,
+     "name": "샘플역량2"
+    },
+    {
+     "count": 4,
+     "mine": false,
+     "name": "샘플역량6"
+    },
+    {
+     "count": 4,
+     "mine": false,
+     "name": "샘플역량10"
+    },
+    {
+     "count": 3,
+     "mine": false,
+     "name": "샘플역량7"
+    },
+    {
+     "count": 2,
+     "mine": false,
+     "name": "샘플역량11"
+    },
+    {
+     "count": 2,
+     "mine": true,
+     "name": "샘플역량5"
+    },
+    {
+     "count": 2,
+     "mine": false,
+     "name": "샘플역량12"
+    },
+    {
+     "count": 2,
+     "mine": true,
+     "name": "샘플역량4"
+    },
+    {
+     "count": 2,
+     "mine": true,
+     "name": "샘플역량1"
+    },
+    {
+     "count": 2,
+     "mine": true,
+     "name": "샘플역량3"
+    },
+    {
+     "count": 1,
+     "mine": false,
+     "name": "샘플역량9"
+    }
+   ],
+   "total": 10
+  }
+ },
+ "my_skills": [
+  "샘플역량1",
+  "샘플역량2",
+  "샘플역량3",
+  "샘플역량4",
+  "샘플역량5"
+ ],
+ "news": {
+  "items": [],
+  "state": "pending"
+ },
+ "postings": {
+  "closed": [
+   {
+    "closed_on": "2026-11-26",
+    "company_key": null,
+    "company_name": "샘플기업03",
+    "d_day": null,
+    "experience": "경력 1년↑",
+    "experience_bucket": "1~3년",
+    "expires_on": "2026-11-25",
+    "first_seen": "2026-11-08",
+    "id": "100138",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-11-25",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량1",
+     "샘플역량3"
+    ],
+    "posted_days": 18,
+    "salary": null,
+    "skills": [
+     "샘플역량6",
+     "샘플역량12",
+     "샘플역량1",
+     "샘플역량3"
+    ],
+    "title": "샘플직무라 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-11-25",
+    "company_key": null,
+    "company_name": "샘플기업02",
+    "d_day": null,
+    "experience": "경력 3년↑",
+    "experience_bucket": "3~5년",
+    "expires_on": "2026-11-24",
+    "first_seen": "2026-10-21",
+    "id": "100107",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-11-24",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량5"
+    ],
+    "posted_days": 35,
+    "salary": null,
+    "skills": [
+     "샘플역량5",
+     "샘플역량6"
+    ],
+    "title": "샘플직무라 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-11-15",
+    "company_key": null,
+    "company_name": "샘플기업08",
+    "d_day": null,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2026-11-14",
+    "first_seen": "2026-10-21",
+    "id": "100053",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-11-14",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1"
+    ],
+    "posted_days": 25,
+    "salary": null,
+    "skills": [
+     "샘플역량8",
+     "샘플역량7"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-11-01",
+    "company_key": null,
+    "company_name": "샘플기업11",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-10-31",
+    "first_seen": "2026-09-25",
+    "id": "100146",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-10-31",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량1"
+    ],
+    "posted_days": 37,
+    "salary": null,
+    "skills": [
+     "샘플역량7",
+     "샘플역량1"
+    ],
+    "title": "샘플직무가 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-11-01",
+    "company_key": null,
+    "company_name": "샘플기업05",
+    "d_day": null,
+    "experience": "신입",
+    "experience_bucket": "신입",
+    "expires_on": "2026-10-31",
+    "first_seen": "2026-10-13",
+    "id": "100080",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-10-31",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량2"
+    ],
+    "posted_days": 19,
+    "salary": null,
+    "skills": [
+     "샘플역량11",
+     "샘플역량8",
+     "샘플역량2"
+    ],
+    "title": "샘플직무다 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-10-27",
+    "company_key": null,
+    "company_name": "샘플기업23",
+    "d_day": null,
+    "experience": "경력 7년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-10-26",
+    "first_seen": "2026-10-03",
+    "id": "100128",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-10-26",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량2"
+    ],
+    "posted_days": 24,
+    "salary": null,
+    "skills": [
+     "샘플역량9",
+     "샘플역량10",
+     "샘플역량2",
+     "샘플역량8"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-10-26",
+    "company_key": null,
+    "company_name": "샘플기업28",
+    "d_day": null,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2026-10-25",
+    "first_seen": "2026-09-19",
+    "id": "100163",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-10-25",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2"
+    ],
+    "posted_days": 37,
+    "salary": null,
+    "skills": [
+     "샘플역량9",
+     "샘플역량12"
+    ],
+    "title": "샘플직무가 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-10-14",
+    "company_key": null,
+    "company_name": "샘플기업20",
+    "d_day": null,
+    "experience": "경력 7년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-10-13",
+    "first_seen": "2026-09-28",
+    "id": "100125",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-10-13",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량3",
+     "샘플역량4"
+    ],
+    "posted_days": 16,
+    "salary": null,
+    "skills": [
+     "샘플역량4",
+     "샘플역량6",
+     "샘플역량3"
+    ],
+    "title": "샘플직무가 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-10-12",
+    "company_key": null,
+    "company_name": "샘플기업00",
+    "d_day": null,
+    "experience": "경력 1년↑",
+    "experience_bucket": "1~3년",
+    "expires_on": "2026-10-11",
+    "first_seen": "2026-09-05",
+    "id": "100015",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-10-11",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량3"
+    ],
+    "posted_days": 37,
+    "salary": null,
+    "skills": [
+     "샘플역량3",
+     "샘플역량11"
+    ],
+    "title": "샘플직무라 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-10-09",
+    "company_key": null,
+    "company_name": "샘플기업22",
+    "d_day": null,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2026-10-08",
+    "first_seen": "2026-09-03",
+    "id": "100097",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-10-08",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량2"
+    ],
+    "posted_days": 36,
+    "salary": null,
+    "skills": [
+     "샘플역량8",
+     "샘플역량2"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-10-07",
+    "company_key": "s2",
+    "company_name": "(주)샘플회사B",
+    "d_day": null,
+    "experience": "경력 3년↑",
+    "experience_bucket": "3~5년",
+    "expires_on": "2026-10-06",
+    "first_seen": "2026-09-12",
+    "id": "100010",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-10-06",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량4"
+    ],
+    "posted_days": 25,
+    "salary": null,
+    "skills": [
+     "샘플역량6",
+     "샘플역량4",
+     "샘플역량10",
+     "샘플역량8"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-10-03",
+    "company_key": null,
+    "company_name": "샘플기업10",
+    "d_day": null,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2026-10-02",
+    "first_seen": "2026-09-02",
+    "id": "100025",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-10-02",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량1"
+    ],
+    "posted_days": 31,
+    "salary": null,
+    "skills": [
+     "샘플역량6",
+     "샘플역량7",
+     "샘플역량11",
+     "샘플역량8",
+     "샘플역량1"
+    ],
+    "title": "샘플직무가 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-09-30",
+    "company_key": null,
+    "company_name": "샘플기업26",
+    "d_day": null,
+    "experience": "경력 1년↑",
+    "experience_bucket": "1~3년",
+    "expires_on": "2026-09-29",
+    "first_seen": "2026-08-21",
+    "id": "100071",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-09-29",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량3"
+    ],
+    "posted_days": 40,
+    "salary": null,
+    "skills": [
+     "샘플역량11",
+     "샘플역량8",
+     "샘플역량3",
+     "샘플역량7"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-09-30",
+    "company_key": "s1",
+    "company_name": "샘플회사A",
+    "d_day": null,
+    "experience": "경력 3년↑",
+    "experience_bucket": "3~5년",
+    "expires_on": "2026-09-29",
+    "first_seen": "2026-09-06",
+    "id": "100004",
+    "job_type": "정규직",
+    "keyword_match": 4,
+    "last_seen": "2026-09-29",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량1",
+     "샘플역량2",
+     "샘플역량4"
+    ],
+    "posted_days": 24,
+    "salary": null,
+    "skills": [
+     "샘플역량1",
+     "샘플역량7",
+     "샘플역량2",
+     "샘플역량4"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-09-27",
+    "company_key": null,
+    "company_name": "샘플기업05",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-09-26",
+    "first_seen": "2026-08-28",
+    "id": "100170",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-09-26",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량1",
+     "샘플역량3",
+     "샘플역량5"
+    ],
+    "posted_days": 30,
+    "salary": null,
+    "skills": [
+     "샘플역량3",
+     "샘플역량12",
+     "샘플역량1",
+     "샘플역량5"
+    ],
+    "title": "샘플직무나 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-09-27",
+    "company_key": null,
+    "company_name": "샘플기업15",
+    "d_day": null,
+    "experience": "신입",
+    "experience_bucket": "신입",
+    "expires_on": "2026-09-26",
+    "first_seen": "2026-09-16",
+    "id": "100090",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-09-26",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량1",
+     "샘플역량5"
+    ],
+    "posted_days": 11,
+    "salary": null,
+    "skills": [
+     "샘플역량12",
+     "샘플역량6",
+     "샘플역량10",
+     "샘플역량5",
+     "샘플역량1"
+    ],
+    "title": "샘플직무나 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-09-27",
+    "company_key": null,
+    "company_name": "샘플기업24",
+    "d_day": null,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2026-09-26",
+    "first_seen": "2026-09-04",
+    "id": "100039",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-09-26",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량1",
+     "샘플역량3"
+    ],
+    "posted_days": 23,
+    "salary": null,
+    "skills": [
+     "샘플역량1",
+     "샘플역량12",
+     "샘플역량6",
+     "샘플역량3"
+    ],
+    "title": "샘플직무다 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-09-25",
+    "company_key": null,
+    "company_name": "샘플기업02",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-09-24",
+    "first_seen": "2026-08-19",
+    "id": "100137",
+    "job_type": "정규직",
+    "keyword_match": 4,
+    "last_seen": "2026-09-24",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량2",
+     "샘플역량4",
+     "샘플역량5"
+    ],
+    "posted_days": 37,
+    "salary": null,
+    "skills": [
+     "샘플역량2",
+     "샘플역량5",
+     "샘플역량10",
+     "샘플역량4"
+    ],
+    "title": "샘플직무가 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-09-19",
+    "company_key": null,
+    "company_name": "샘플기업01",
+    "d_day": null,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2026-09-18",
+    "first_seen": "2026-09-06",
+    "id": "100106",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-09-18",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량3"
+    ],
+    "posted_days": 13,
+    "salary": null,
+    "skills": [
+     "샘플역량8",
+     "샘플역량3"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-09-18",
+    "company_key": null,
+    "company_name": "샘플기업18",
+    "d_day": null,
+    "experience": "신입",
+    "experience_bucket": "신입",
+    "expires_on": "2026-09-17",
+    "first_seen": "2026-08-28",
+    "id": "100123",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-09-17",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량1",
+     "샘플역량4",
+     "샘플역량5"
+    ],
+    "posted_days": 21,
+    "salary": null,
+    "skills": [
+     "샘플역량1",
+     "샘플역량7",
+     "샘플역량5",
+     "샘플역량4"
+    ],
+    "title": "샘플직무라 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-09-14",
+    "company_key": null,
+    "company_name": "샘플기업08",
+    "d_day": null,
+    "experience": "경력 7년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-09-13",
+    "first_seen": "2026-08-16",
+    "id": "100173",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-09-13",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2"
+    ],
+    "posted_days": 29,
+    "salary": null,
+    "skills": [
+     "샘플역량11",
+     "샘플역량9"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-09-07",
+    "company_key": null,
+    "company_name": "샘플기업02",
+    "d_day": null,
+    "experience": "경력 7년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-09-06",
+    "first_seen": "2026-08-15",
+    "id": "100017",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-09-06",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량1",
+     "샘플역량5"
+    ],
+    "posted_days": 23,
+    "salary": null,
+    "skills": [
+     "샘플역량8",
+     "샘플역량1",
+     "샘플역량5"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-09-04",
+    "company_key": null,
+    "company_name": "샘플기업21",
+    "d_day": null,
+    "experience": "경력 7년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-09-03",
+    "first_seen": "2026-08-05",
+    "id": "100096",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-09-03",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량3",
+     "샘플역량5"
+    ],
+    "posted_days": 30,
+    "salary": null,
+    "skills": [
+     "샘플역량12",
+     "샘플역량3",
+     "샘플역량5"
+    ],
+    "title": "샘플직무가 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-09-03",
+    "company_key": null,
+    "company_name": "샘플기업14",
+    "d_day": null,
+    "experience": "경력 7년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-09-02",
+    "first_seen": "2026-08-02",
+    "id": "100089",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-09-02",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량5"
+    ],
+    "posted_days": 32,
+    "salary": null,
+    "skills": [
+     "샘플역량12",
+     "샘플역량7",
+     "샘플역량5",
+     "샘플역량9"
+    ],
+    "title": "샘플직무라 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-09-02",
+    "company_key": null,
+    "company_name": "샘플기업07",
+    "d_day": null,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2026-09-01",
+    "first_seen": "2026-08-16",
+    "id": "100172",
+    "job_type": "정규직",
+    "keyword_match": 4,
+    "last_seen": "2026-09-01",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량1",
+     "샘플역량2",
+     "샘플역량4"
+    ],
+    "posted_days": 17,
+    "salary": null,
+    "skills": [
+     "샘플역량2",
+     "샘플역량1",
+     "샘플역량4",
+     "샘플역량7"
+    ],
+    "title": "샘플직무라 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-09-01",
+    "company_key": null,
+    "company_name": "샘플기업20",
+    "d_day": null,
+    "experience": "경력 3년↑",
+    "experience_bucket": "3~5년",
+    "expires_on": "2026-08-31",
+    "first_seen": "2026-07-25",
+    "id": "100035",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-08-31",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량4"
+    ],
+    "posted_days": 38,
+    "salary": null,
+    "skills": [
+     "샘플역량4",
+     "샘플역량6"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-08-21",
+    "company_key": null,
+    "company_name": "샘플기업15",
+    "d_day": null,
+    "experience": "신입",
+    "experience_bucket": "신입",
+    "expires_on": "2026-08-20",
+    "first_seen": "2026-08-10",
+    "id": "100120",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-08-20",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량5"
+    ],
+    "posted_days": 11,
+    "salary": null,
+    "skills": [
+     "샘플역량5",
+     "샘플역량8"
+    ],
+    "title": "샘플직무가 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-08-14",
+    "company_key": null,
+    "company_name": "샘플기업04",
+    "d_day": null,
+    "experience": "경력 1년↑",
+    "experience_bucket": "1~3년",
+    "expires_on": "2026-08-13",
+    "first_seen": "2026-07-15",
+    "id": "100139",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-08-13",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량2"
+    ],
+    "posted_days": 30,
+    "salary": null,
+    "skills": [
+     "샘플역량2",
+     "샘플역량9"
+    ],
+    "title": "샘플직무라 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-08-12",
+    "company_key": null,
+    "company_name": "샘플기업29",
+    "d_day": null,
+    "experience": "신입",
+    "experience_bucket": "신입",
+    "expires_on": "2026-08-11",
+    "first_seen": "2026-07-04",
+    "id": "100134",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-08-11",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량2"
+    ],
+    "posted_days": 39,
+    "salary": null,
+    "skills": [
+     "샘플역량2",
+     "샘플역량12",
+     "샘플역량11",
+     "샘플역량10",
+     "샘플역량7"
+    ],
+    "title": "샘플직무다 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-08-08",
+    "company_key": null,
+    "company_name": "샘플기업21",
+    "d_day": null,
+    "experience": "신입",
+    "experience_bucket": "신입",
+    "expires_on": "2026-08-07",
+    "first_seen": "2026-07-12",
+    "id": "100126",
+    "job_type": "정규직",
+    "keyword_match": 4,
+    "last_seen": "2026-08-07",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량1",
+     "샘플역량2",
+     "샘플역량3"
+    ],
+    "posted_days": 27,
+    "salary": null,
+    "skills": [
+     "샘플역량3",
+     "샘플역량2",
+     "샘플역량1",
+     "샘플역량12"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-07-28",
+    "company_key": null,
+    "company_name": "샘플기업14",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-07-27",
+    "first_seen": "2026-07-06",
+    "id": "100059",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-07-27",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량2",
+     "샘플역량4"
+    ],
+    "posted_days": 22,
+    "salary": null,
+    "skills": [
+     "샘플역량12",
+     "샘플역량4",
+     "샘플역량2"
+    ],
+    "title": "샘플직무라 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-07-18",
+    "company_key": null,
+    "company_name": "샘플기업23",
+    "d_day": null,
+    "experience": "신입",
+    "experience_bucket": "신입",
+    "expires_on": "2026-07-17",
+    "first_seen": "2026-06-19",
+    "id": "100068",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-07-17",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량3",
+     "샘플역량5"
+    ],
+    "posted_days": 29,
+    "salary": null,
+    "skills": [
+     "샘플역량3",
+     "샘플역량5"
+    ],
+    "title": "샘플직무가 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-07-09",
+    "company_key": null,
+    "company_name": "샘플기업13",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-07-08",
+    "first_seen": "2026-06-15",
+    "id": "100148",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-07-08",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량2",
+     "샘플역량4"
+    ],
+    "posted_days": 24,
+    "salary": null,
+    "skills": [
+     "샘플역량2",
+     "샘플역량7",
+     "샘플역량12",
+     "샘플역량4"
+    ],
+    "title": "샘플직무라 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-06-28",
+    "company_key": null,
+    "company_name": "샘플기업17",
+    "d_day": null,
+    "experience": "경력 3년↑",
+    "experience_bucket": "3~5년",
+    "expires_on": "2026-06-27",
+    "first_seen": "2026-06-05",
+    "id": "100092",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-06-27",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량2"
+    ],
+    "posted_days": 23,
+    "salary": null,
+    "skills": [
+     "샘플역량2",
+     "샘플역량8",
+     "샘플역량6",
+     "샘플역량7",
+     "샘플역량10"
+    ],
+    "title": "샘플직무가 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-06-25",
+    "company_key": null,
+    "company_name": "샘플기업05",
+    "d_day": null,
+    "experience": "경력 7년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-06-24",
+    "first_seen": "2026-05-25",
+    "id": "100050",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-06-24",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량3",
+     "샘플역량5"
+    ],
+    "posted_days": 31,
+    "salary": null,
+    "skills": [
+     "샘플역량11",
+     "샘플역량3",
+     "샘플역량10",
+     "샘플역량5",
+     "샘플역량7"
+    ],
+    "title": "샘플직무가 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-06-22",
+    "company_key": null,
+    "company_name": "샘플기업19",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-06-21",
+    "first_seen": "2026-06-04",
+    "id": "100064",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-06-21",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량4"
+    ],
+    "posted_days": 18,
+    "salary": null,
+    "skills": [
+     "샘플역량6",
+     "샘플역량4",
+     "샘플역량8",
+     "샘플역량12",
+     "샘플역량9"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-06-21",
+    "company_key": null,
+    "company_name": "샘플기업09",
+    "d_day": null,
+    "experience": "경력 3년↑",
+    "experience_bucket": "3~5년",
+    "expires_on": "2026-06-20",
+    "first_seen": "2026-05-12",
+    "id": "100144",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-06-20",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량3",
+     "샘플역량5"
+    ],
+    "posted_days": 40,
+    "salary": null,
+    "skills": [
+     "샘플역량3",
+     "샘플역량5",
+     "샘플역량11"
+    ],
+    "title": "샘플직무가 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-06-21",
+    "company_key": null,
+    "company_name": "샘플기업24",
+    "d_day": null,
+    "experience": "경력 3년↑",
+    "experience_bucket": "3~5년",
+    "expires_on": "2026-06-20",
+    "first_seen": "2026-05-26",
+    "id": "100099",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-06-20",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량2",
+     "샘플역량5"
+    ],
+    "posted_days": 26,
+    "salary": null,
+    "skills": [
+     "샘플역량2",
+     "샘플역량5",
+     "샘플역량7"
+    ],
+    "title": "샘플직무다 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-06-14",
+    "company_key": "s3",
+    "company_name": "샘플회사C",
+    "d_day": null,
+    "experience": "경력 1년↑",
+    "experience_bucket": "1~3년",
+    "expires_on": "2026-06-13",
+    "first_seen": "2026-05-20",
+    "id": "100012",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-06-13",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1"
+    ],
+    "posted_days": 25,
+    "salary": null,
+    "skills": [
+     "샘플역량8",
+     "샘플역량9",
+     "샘플역량10",
+     "샘플역량7"
+    ],
+    "title": "샘플직무라 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-06-09",
+    "company_key": null,
+    "company_name": "샘플기업04",
+    "d_day": null,
+    "experience": "경력 1년↑",
+    "experience_bucket": "1~3년",
+    "expires_on": "2026-06-08",
+    "first_seen": "2026-05-23",
+    "id": "100079",
+    "job_type": "정규직",
+    "keyword_match": 4,
+    "last_seen": "2026-06-08",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량1",
+     "샘플역량3",
+     "샘플역량5"
+    ],
+    "posted_days": 17,
+    "salary": null,
+    "skills": [
+     "샘플역량3",
+     "샘플역량5",
+     "샘플역량1",
+     "샘플역량9"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-06-06",
+    "company_key": null,
+    "company_name": "샘플기업03",
+    "d_day": null,
+    "experience": "경력 3년↑",
+    "experience_bucket": "3~5년",
+    "expires_on": "2026-06-05",
+    "first_seen": "2026-05-24",
+    "id": "100078",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-06-05",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량4"
+    ],
+    "posted_days": 13,
+    "salary": null,
+    "skills": [
+     "샘플역량4",
+     "샘플역량12",
+     "샘플역량8"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-05-30",
+    "company_key": null,
+    "company_name": "샘플기업29",
+    "d_day": null,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2026-05-29",
+    "first_seen": "2026-04-24",
+    "id": "100044",
+    "job_type": "정규직",
+    "keyword_match": 4,
+    "last_seen": "2026-05-29",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량1",
+     "샘플역량4",
+     "샘플역량5"
+    ],
+    "posted_days": 36,
+    "salary": null,
+    "skills": [
+     "샘플역량6",
+     "샘플역량5",
+     "샘플역량4",
+     "샘플역량10",
+     "샘플역량1"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-05-27",
+    "company_key": "s2",
+    "company_name": "(주)샘플회사B",
+    "d_day": null,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2026-05-26",
+    "first_seen": "2026-05-08",
+    "id": "100009",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-05-26",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량4",
+     "샘플역량5"
+    ],
+    "posted_days": 19,
+    "salary": null,
+    "skills": [
+     "샘플역량8",
+     "샘플역량4",
+     "샘플역량10",
+     "샘플역량5"
+    ],
+    "title": "샘플직무가 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-05-20",
+    "company_key": null,
+    "company_name": "샘플기업17",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-05-19",
+    "first_seen": "2026-04-27",
+    "id": "100062",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-05-19",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량1",
+     "샘플역량3"
+    ],
+    "posted_days": 23,
+    "salary": null,
+    "skills": [
+     "샘플역량1",
+     "샘플역량7",
+     "샘플역량6",
+     "샘플역량11",
+     "샘플역량3"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-05-02",
+    "company_key": null,
+    "company_name": "샘플기업22",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-05-01",
+    "first_seen": "2026-04-07",
+    "id": "100067",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-05-01",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량4"
+    ],
+    "posted_days": 25,
+    "salary": null,
+    "skills": [
+     "샘플역량10",
+     "샘플역량4"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-05-02",
+    "company_key": null,
+    "company_name": "샘플기업13",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-05-01",
+    "first_seen": "2026-04-09",
+    "id": "100028",
+    "job_type": "정규직",
+    "keyword_match": 4,
+    "last_seen": "2026-05-01",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량1",
+     "샘플역량3",
+     "샘플역량4"
+    ],
+    "posted_days": 23,
+    "salary": null,
+    "skills": [
+     "샘플역량8",
+     "샘플역량4",
+     "샘플역량7",
+     "샘플역량1",
+     "샘플역량3"
+    ],
+    "title": "샘플직무가 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-04-30",
+    "company_key": null,
+    "company_name": "샘플기업24",
+    "d_day": null,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2026-04-29",
+    "first_seen": "2026-03-24",
+    "id": "100159",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-04-29",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량2"
+    ],
+    "posted_days": 37,
+    "salary": null,
+    "skills": [
+     "샘플역량6",
+     "샘플역량2",
+     "샘플역량10"
+    ],
+    "title": "샘플직무나 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-04-28",
+    "company_key": null,
+    "company_name": "샘플기업11",
+    "d_day": null,
+    "experience": "신입",
+    "experience_bucket": "신입",
+    "expires_on": "2026-04-27",
+    "first_seen": "2026-03-19",
+    "id": "100116",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-04-27",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량2"
+    ],
+    "posted_days": 40,
+    "salary": null,
+    "skills": [
+     "샘플역량12",
+     "샘플역량6",
+     "샘플역량2",
+     "샘플역량8"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-04-25",
+    "company_key": null,
+    "company_name": "샘플기업02",
+    "d_day": null,
+    "experience": "경력 3년↑",
+    "experience_bucket": "3~5년",
+    "expires_on": "2026-04-24",
+    "first_seen": "2026-03-26",
+    "id": "100167",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-04-24",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량2"
+    ],
+    "posted_days": 30,
+    "salary": null,
+    "skills": [
+     "샘플역량6",
+     "샘플역량9",
+     "샘플역량2",
+     "샘플역량11",
+     "샘플역량10"
+    ],
+    "title": "샘플직무가 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-04-24",
+    "company_key": null,
+    "company_name": "샘플기업03",
+    "d_day": null,
+    "experience": "경력 7년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-04-23",
+    "first_seen": "2026-04-01",
+    "id": "100108",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-04-23",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량2",
+     "샘플역량3"
+    ],
+    "posted_days": 23,
+    "salary": null,
+    "skills": [
+     "샘플역량3",
+     "샘플역량12",
+     "샘플역량2"
+    ],
+    "title": "샘플직무라 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-04-24",
+    "company_key": null,
+    "company_name": "샘플기업08",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-04-23",
+    "first_seen": "2026-03-28",
+    "id": "100083",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-04-23",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량4"
+    ],
+    "posted_days": 27,
+    "salary": null,
+    "skills": [
+     "샘플역량10",
+     "샘플역량12",
+     "샘플역량11",
+     "샘플역량4",
+     "샘플역량7"
+    ],
+    "title": "샘플직무라 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-04-19",
+    "company_key": null,
+    "company_name": "샘플기업22",
+    "d_day": null,
+    "experience": "경력 1년↑",
+    "experience_bucket": "1~3년",
+    "expires_on": "2026-04-18",
+    "first_seen": "2026-03-12",
+    "id": "100037",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-04-18",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1"
+    ],
+    "posted_days": 38,
+    "salary": null,
+    "skills": [
+     "샘플역량12",
+     "샘플역량9"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-04-18",
+    "company_key": null,
+    "company_name": "샘플기업20",
+    "d_day": null,
+    "experience": "신입",
+    "experience_bucket": "신입",
+    "expires_on": "2026-04-17",
+    "first_seen": "2026-03-24",
+    "id": "100065",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-04-17",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1"
+    ],
+    "posted_days": 25,
+    "salary": null,
+    "skills": [
+     "샘플역량12",
+     "샘플역량9"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-04-10",
+    "company_key": null,
+    "company_name": "샘플기업03",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-04-09",
+    "first_seen": "2026-03-03",
+    "id": "100168",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-04-09",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량2",
+     "샘플역량4"
+    ],
+    "posted_days": 38,
+    "salary": null,
+    "skills": [
+     "샘플역량7",
+     "샘플역량2",
+     "샘플역량4"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-04-06",
+    "company_key": null,
+    "company_name": "샘플기업19",
+    "d_day": null,
+    "experience": "신입",
+    "experience_bucket": "신입",
+    "expires_on": "2026-04-05",
+    "first_seen": "2026-03-24",
+    "id": "100094",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-04-05",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량1"
+    ],
+    "posted_days": 13,
+    "salary": null,
+    "skills": [
+     "샘플역량9",
+     "샘플역량1",
+     "샘플역량12",
+     "샘플역량8",
+     "샘플역량7"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-04-05",
+    "company_key": null,
+    "company_name": "샘플기업29",
+    "d_day": null,
+    "experience": "신입",
+    "experience_bucket": "신입",
+    "expires_on": "2026-04-04",
+    "first_seen": "2026-03-18",
+    "id": "100074",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-04-04",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량1",
+     "샘플역량4"
+    ],
+    "posted_days": 18,
+    "salary": null,
+    "skills": [
+     "샘플역량9",
+     "샘플역량1",
+     "샘플역량12",
+     "샘플역량4"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-03-31",
+    "company_key": null,
+    "company_name": "샘플기업26",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-03-30",
+    "first_seen": "2026-03-01",
+    "id": "100131",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-03-30",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량5"
+    ],
+    "posted_days": 30,
+    "salary": null,
+    "skills": [
+     "샘플역량7",
+     "샘플역량10",
+     "샘플역량9",
+     "샘플역량5"
+    ],
+    "title": "샘플직무라 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-03-31",
+    "company_key": "s1",
+    "company_name": "샘플회사A",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-03-30",
+    "first_seen": "2026-03-03",
+    "id": "100003",
+    "job_type": "정규직",
+    "keyword_match": 4,
+    "last_seen": "2026-03-30",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량1",
+     "샘플역량2",
+     "샘플역량5"
+    ],
+    "posted_days": 28,
+    "salary": null,
+    "skills": [
+     "샘플역량1",
+     "샘플역량5",
+     "샘플역량2",
+     "샘플역량7"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-03-30",
+    "company_key": null,
+    "company_name": "샘플기업14",
+    "d_day": null,
+    "experience": "경력 3년↑",
+    "experience_bucket": "3~5년",
+    "expires_on": "2026-03-29",
+    "first_seen": "2026-03-11",
+    "id": "100029",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-03-29",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량3",
+     "샘플역량4"
+    ],
+    "posted_days": 19,
+    "salary": null,
+    "skills": [
+     "샘플역량12",
+     "샘플역량9",
+     "샘플역량8",
+     "샘플역량3",
+     "샘플역량4"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-03-22",
+    "company_key": null,
+    "company_name": "샘플기업13",
+    "d_day": null,
+    "experience": "경력 7년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-03-21",
+    "first_seen": "2026-03-10",
+    "id": "100088",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-03-21",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량3",
+     "샘플역량5"
+    ],
+    "posted_days": 12,
+    "salary": null,
+    "skills": [
+     "샘플역량3",
+     "샘플역량5"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-03-18",
+    "company_key": null,
+    "company_name": "샘플기업08",
+    "d_day": null,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2026-03-17",
+    "first_seen": "2026-02-17",
+    "id": "100113",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-03-17",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량4",
+     "샘플역량5"
+    ],
+    "posted_days": 29,
+    "salary": null,
+    "skills": [
+     "샘플역량4",
+     "샘플역량11",
+     "샘플역량12",
+     "샘플역량5"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-03-16",
+    "company_key": null,
+    "company_name": "샘플기업23",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-03-15",
+    "first_seen": "2026-02-12",
+    "id": "100098",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-03-15",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량4"
+    ],
+    "posted_days": 32,
+    "salary": null,
+    "skills": [
+     "샘플역량7",
+     "샘플역량8",
+     "샘플역량11",
+     "샘플역량4"
+    ],
+    "title": "샘플직무나 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-03-13",
+    "company_key": null,
+    "company_name": "샘플기업10",
+    "d_day": null,
+    "experience": "경력 7년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-03-12",
+    "first_seen": "2026-02-08",
+    "id": "100115",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-03-12",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량3",
+     "샘플역량4"
+    ],
+    "posted_days": 33,
+    "salary": null,
+    "skills": [
+     "샘플역량3",
+     "샘플역량4",
+     "샘플역량12",
+     "샘플역량9",
+     "샘플역량6"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-03-12",
+    "company_key": null,
+    "company_name": "샘플기업25",
+    "d_day": null,
+    "experience": "경력 3년↑",
+    "experience_bucket": "3~5년",
+    "expires_on": "2026-03-11",
+    "first_seen": "2026-02-21",
+    "id": "100100",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-03-11",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량3"
+    ],
+    "posted_days": 19,
+    "salary": null,
+    "skills": [
+     "샘플역량3",
+     "샘플역량8",
+     "샘플역량9",
+     "샘플역량11",
+     "샘플역량6"
+    ],
+    "title": "샘플직무라 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-03-12",
+    "company_key": null,
+    "company_name": "샘플기업06",
+    "d_day": null,
+    "experience": "경력 7년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-03-11",
+    "first_seen": "2026-02-17",
+    "id": "100051",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-03-11",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량4"
+    ],
+    "posted_days": 23,
+    "salary": null,
+    "skills": [
+     "샘플역량8",
+     "샘플역량12",
+     "샘플역량11",
+     "샘플역량4"
+    ],
+    "title": "샘플직무라 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-03-07",
+    "company_key": null,
+    "company_name": "샘플기업01",
+    "d_day": null,
+    "experience": "경력 1년↑",
+    "experience_bucket": "1~3년",
+    "expires_on": "2026-03-06",
+    "first_seen": "2026-02-16",
+    "id": "100136",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-03-06",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량2",
+     "샘플역량4"
+    ],
+    "posted_days": 19,
+    "salary": null,
+    "skills": [
+     "샘플역량2",
+     "샘플역량10",
+     "샘플역량9",
+     "샘플역량4"
+    ],
+    "title": "샘플직무라 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-03-03",
+    "company_key": null,
+    "company_name": "샘플기업01",
+    "d_day": null,
+    "experience": "경력 3년↑",
+    "experience_bucket": "3~5년",
+    "expires_on": "2026-03-02",
+    "first_seen": "2026-02-09",
+    "id": "100076",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-03-02",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량5"
+    ],
+    "posted_days": 22,
+    "salary": null,
+    "skills": [
+     "샘플역량5",
+     "샘플역량11",
+     "샘플역량10"
+    ],
+    "title": "샘플직무라 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-02-25",
+    "company_key": null,
+    "company_name": "샘플기업25",
+    "d_day": null,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2026-02-24",
+    "first_seen": "2026-01-24",
+    "id": "100160",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-02-24",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량2",
+     "샘플역량3",
+     "샘플역량5"
+    ],
+    "posted_days": 32,
+    "salary": null,
+    "skills": [
+     "샘플역량3",
+     "샘플역량10",
+     "샘플역량2",
+     "샘플역량5",
+     "샘플역량7"
+    ],
+    "title": "샘플직무다 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2026-02-22",
+    "company_key": null,
+    "company_name": "샘플기업09",
+    "d_day": null,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2026-02-21",
+    "first_seen": "2026-02-12",
+    "id": "100174",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-02-21",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량3",
+     "샘플역량4"
+    ],
+    "posted_days": 10,
+    "salary": null,
+    "skills": [
+     "샘플역량4",
+     "샘플역량10",
+     "샘플역량7",
+     "샘플역량3"
+    ],
+    "title": "샘플직무가 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-02-18",
+    "company_key": null,
+    "company_name": "샘플기업02",
+    "d_day": null,
+    "experience": "경력 1년↑",
+    "experience_bucket": "1~3년",
+    "expires_on": "2026-02-17",
+    "first_seen": "2026-01-20",
+    "id": "100047",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-02-17",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2"
+    ],
+    "posted_days": 29,
+    "salary": null,
+    "skills": [
+     "샘플역량7",
+     "샘플역량10"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-02-13",
+    "company_key": null,
+    "company_name": "샘플기업26",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-02-12",
+    "first_seen": "2026-01-12",
+    "id": "100101",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-02-12",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량4"
+    ],
+    "posted_days": 32,
+    "salary": null,
+    "skills": [
+     "샘플역량10",
+     "샘플역량7",
+     "샘플역량4"
+    ],
+    "title": "샘플직무가 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-02-11",
+    "company_key": null,
+    "company_name": "샘플기업00",
+    "d_day": null,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2026-02-10",
+    "first_seen": "2026-01-05",
+    "id": "100045",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-02-10",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량5"
+    ],
+    "posted_days": 37,
+    "salary": null,
+    "skills": [
+     "샘플역량5",
+     "샘플역량6"
+    ],
+    "title": "샘플직무라 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-02-09",
+    "company_key": "s2",
+    "company_name": "(주)샘플회사B",
+    "d_day": null,
+    "experience": "경력 3년↑",
+    "experience_bucket": "3~5년",
+    "expires_on": "2026-02-08",
+    "first_seen": "2026-01-13",
+    "id": "100008",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-02-08",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량3"
+    ],
+    "posted_days": 27,
+    "salary": null,
+    "skills": [
+     "샘플역량6",
+     "샘플역량9",
+     "샘플역량3",
+     "샘플역량10"
+    ],
+    "title": "샘플직무라 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-02-05",
+    "company_key": null,
+    "company_name": "샘플기업18",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-02-04",
+    "first_seen": "2026-01-04",
+    "id": "100093",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-02-04",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량1",
+     "샘플역량5"
+    ],
+    "posted_days": 32,
+    "salary": null,
+    "skills": [
+     "샘플역량5",
+     "샘플역량11",
+     "샘플역량7",
+     "샘플역량9",
+     "샘플역량1"
+    ],
+    "title": "샘플직무가 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-02-05",
+    "company_key": null,
+    "company_name": "샘플기업28",
+    "d_day": null,
+    "experience": "경력 5년↑",
+    "experience_bucket": "5~10년",
+    "expires_on": "2026-02-04",
+    "first_seen": "2026-01-01",
+    "id": "100043",
+    "job_type": "정규직",
+    "keyword_match": 4,
+    "last_seen": "2026-02-04",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량2",
+     "샘플역량3",
+     "샘플역량5"
+    ],
+    "posted_days": 35,
+    "salary": null,
+    "skills": [
+     "샘플역량5",
+     "샘플역량3",
+     "샘플역량2"
+    ],
+    "title": "샘플직무가 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-01-17",
+    "company_key": null,
+    "company_name": "샘플기업15",
+    "d_day": null,
+    "experience": "경력 3년↑",
+    "experience_bucket": "3~5년",
+    "expires_on": "2026-01-16",
+    "first_seen": "2025-12-15",
+    "id": "100150",
+    "job_type": "정규직",
+    "keyword_match": 4,
+    "last_seen": "2026-01-16",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량2",
+     "샘플역량3",
+     "샘플역량4"
+    ],
+    "posted_days": 33,
+    "salary": null,
+    "skills": [
+     "샘플역량4",
+     "샘플역량2",
+     "샘플역량3"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2026-01-05",
+    "company_key": null,
+    "company_name": "샘플기업01",
+    "d_day": null,
+    "experience": "경력 1년↑",
+    "experience_bucket": "1~3년",
+    "expires_on": "2026-01-04",
+    "first_seen": "2025-11-26",
+    "id": "100166",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-01-04",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량5"
+    ],
+    "posted_days": 40,
+    "salary": null,
+    "skills": [
+     "샘플역량8",
+     "샘플역량5",
+     "샘플역량7",
+     "샘플역량9",
+     "샘플역량10"
+    ],
+    "title": "샘플직무나 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2025-12-28",
+    "company_key": null,
+    "company_name": "샘플기업13",
+    "d_day": null,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2025-12-27",
+    "first_seen": "2025-11-25",
+    "id": "100118",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2025-12-27",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량2"
+    ],
+    "posted_days": 33,
+    "salary": null,
+    "skills": [
+     "샘플역량10",
+     "샘플역량7",
+     "샘플역량6",
+     "샘플역량2"
+    ],
+    "title": "샘플직무나 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": "2025-12-16",
+    "company_key": null,
+    "company_name": "샘플기업27",
+    "d_day": null,
+    "experience": "경력 1년↑",
+    "experience_bucket": "1~3년",
+    "expires_on": "2025-12-15",
+    "first_seen": "2025-12-01",
+    "id": "100162",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2025-12-15",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량4"
+    ],
+    "posted_days": 15,
+    "salary": null,
+    "skills": [
+     "샘플역량6",
+     "샘플역량8",
+     "샘플역량4"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": "2025-12-07",
+    "company_key": null,
+    "company_name": "샘플기업01",
+    "d_day": null,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2025-12-06",
+    "first_seen": "2025-11-08",
+    "id": "100016",
+    "job_type": "정규직",
+    "keyword_match": 4,
+    "last_seen": "2025-12-06",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2",
+     "샘플역량1",
+     "샘플역량2",
+     "샘플역량5"
+    ],
+    "posted_days": 29,
+    "salary": null,
+    "skills": [
+     "샘플역량9",
+     "샘플역량5",
+     "샘플역량12",
+     "샘플역량1",
+     "샘플역량2"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드2)",
+    "url": null
+   }
+  ],
+  "closing_soon_ids": [
+   "100013"
+  ],
+  "new_ids": [
+   "100014"
+  ],
+  "open": [
+   {
+    "closed_on": null,
+    "company_key": "s4",
+    "company_name": "샘플회사D",
+    "d_day": 29,
+    "experience": "경력 1년↑",
+    "experience_bucket": "1~3년",
+    "expires_on": "2027-01-05",
+    "first_seen": "2026-12-07",
+    "id": "100014",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-12-07",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드2"
+    ],
+    "posted_days": 1,
+    "salary": null,
+    "skills": [
+     "샘플역량10",
+     "샘플역량7",
+     "샘플역량6"
+    ],
+    "title": "샘플직무나 경력 채용 (샘플키워드2)",
+    "url": null
+   },
+   {
+    "closed_on": null,
+    "company_key": null,
+    "company_name": "샘플기업08",
+    "d_day": 24,
+    "experience": "신입",
+    "experience_bucket": "신입",
+    "expires_on": "2026-12-31",
+    "first_seen": "2026-11-30",
+    "id": "100023",
+    "job_type": "정규직",
+    "keyword_match": 3,
+    "last_seen": "2026-12-07",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량2",
+     "샘플역량4"
+    ],
+    "posted_days": 8,
+    "salary": null,
+    "skills": [
+     "샘플역량4",
+     "샘플역량2"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": null,
+    "company_key": "s3",
+    "company_name": "샘플회사C",
+    "d_day": 4,
+    "experience": "경력 1년↑",
+    "experience_bucket": "1~3년",
+    "expires_on": "2026-12-11",
+    "first_seen": "2026-11-17",
+    "id": "100013",
+    "job_type": "정규직",
+    "keyword_match": 1,
+    "last_seen": "2026-12-07",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1"
+    ],
+    "posted_days": 21,
+    "salary": null,
+    "skills": [
+     "샘플역량12",
+     "샘플역량6",
+     "샘플역량7",
+     "샘플역량11"
+    ],
+    "title": "샘플직무다 경력 채용 (샘플키워드1)",
+    "url": null
+   },
+   {
+    "closed_on": null,
+    "company_key": null,
+    "company_name": "샘플기업14",
+    "d_day": 12,
+    "experience": "경력 10년↑",
+    "experience_bucket": "10년 이상",
+    "expires_on": "2026-12-19",
+    "first_seen": "2026-11-12",
+    "id": "100119",
+    "job_type": "정규직",
+    "keyword_match": 2,
+    "last_seen": "2026-12-07",
+    "location": "샘플지역",
+    "matched": [
+     "샘플역량2",
+     "샘플역량4"
+    ],
+    "posted_days": 26,
+    "salary": null,
+    "skills": [
+     "샘플역량10",
+     "샘플역량4",
+     "샘플역량2",
+     "샘플역량8"
+    ],
+    "title": "샘플직무다 경력 채용",
+    "url": null
+   },
+   {
+    "closed_on": null,
+    "company_key": null,
+    "company_name": "샘플기업01",
+    "d_day": 9,
+    "experience": "신입",
+    "experience_bucket": "신입",
+    "expires_on": "2026-12-16",
+    "first_seen": "2026-11-09",
+    "id": "100046",
+    "job_type": "정규직",
+    "keyword_match": 4,
+    "last_seen": "2026-12-07",
+    "location": "샘플지역",
+    "matched": [
+     "샘플키워드1",
+     "샘플역량1",
+     "샘플역량3",
+     "샘플역량5"
+    ],
+    "posted_days": 29,
+    "salary": null,
+    "skills": [
+     "샘플역량3",
+     "샘플역량10",
+     "샘플역량5",
+     "샘플역량1"
+    ],
+    "title": "샘플직무라 경력 채용 (샘플키워드1)",
+    "url": null
+   }
+  ]
+ },
+ "schema": 1,
+ "search_keywords": [
+  "샘플키워드1",
+  "샘플키워드2"
+ ],
+ "signals": [
+  {
+   "key": "s2",
+   "name": "샘플회사B",
+   "next_expected": {
+    "basis": "recurring_month",
+    "month": "2027-01",
+    "part": "중순"
+   },
+   "season_months": [
+    1,
+    5,
+    9
+   ]
+  },
+  {
+   "key": "s1",
+   "name": "샘플회사A",
+   "next_expected": {
+    "basis": "recurring_month",
+    "month": "2027-03",
+    "part": "초"
+   },
+   "season_months": [
+    3,
+    9
+   ]
+  },
+  {
+   "key": "s3",
+   "name": "샘플회사C",
+   "next_expected": {
+    "basis": "interval",
+    "month": "2027-08",
+    "part": "초"
+   },
+   "season_months": [
+    5,
+    6,
+    11
+   ]
+  }
+ ],
+ "status": {
+  "dart": {
+   "last_run": "2026-12-07T07:03:20+09:00",
+   "last_updated": "2026-12-01",
+   "result": "ok"
+  },
+  "news": {
+   "state": "pending"
+  },
+  "saramin": {
+   "calls_today": 12,
+   "closed": 2,
+   "daily_limit": 500,
+   "date_kst": "2026-12-07",
+   "last_run": "2026-12-07T07:03:11+09:00",
+   "new": 1,
+   "result": "ok",
+   "seen": 40
+  }
+ },
+ "today": "2026-12-07",
+ "weights": {
+  "commute": 10,
+  "fit": 20,
+  "growth": 20,
+  "salary": 30,
+  "stability": 20
+ }
+}

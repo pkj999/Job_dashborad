@@ -1,0 +1,372 @@
+{
+ "dart_corp_code": "99999992",
+ "has_news": false,
+ "history": {
+  "avg_interval_days": 122,
+  "avg_posted_days": 21,
+  "months": [
+   {
+    "count": 1,
+    "month": "2025-01"
+   },
+   {
+    "count": 0,
+    "month": "2025-02"
+   },
+   {
+    "count": 0,
+    "month": "2025-03"
+   },
+   {
+    "count": 0,
+    "month": "2025-04"
+   },
+   {
+    "count": 1,
+    "month": "2025-05"
+   },
+   {
+    "count": 0,
+    "month": "2025-06"
+   },
+   {
+    "count": 0,
+    "month": "2025-07"
+   },
+   {
+    "count": 0,
+    "month": "2025-08"
+   },
+   {
+    "count": 1,
+    "month": "2025-09"
+   },
+   {
+    "count": 0,
+    "month": "2025-10"
+   },
+   {
+    "count": 0,
+    "month": "2025-11"
+   },
+   {
+    "count": 0,
+    "month": "2025-12"
+   },
+   {
+    "count": 1,
+    "month": "2026-01"
+   },
+   {
+    "count": 0,
+    "month": "2026-02"
+   },
+   {
+    "count": 0,
+    "month": "2026-03"
+   },
+   {
+    "count": 0,
+    "month": "2026-04"
+   },
+   {
+    "count": 1,
+    "month": "2026-05"
+   },
+   {
+    "count": 0,
+    "month": "2026-06"
+   },
+   {
+    "count": 0,
+    "month": "2026-07"
+   },
+   {
+    "count": 0,
+    "month": "2026-08"
+   },
+   {
+    "count": 1,
+    "month": "2026-09"
+   },
+   {
+    "count": 0,
+    "month": "2026-10"
+   },
+   {
+    "count": 0,
+    "month": "2026-11"
+   },
+   {
+    "count": 0,
+    "month": "2026-12"
+   }
+  ],
+  "postings_24m": 6,
+  "rounds": 6
+ },
+ "indices": {
+  "commute": 57,
+  "fit": 75,
+  "growth": 94,
+  "salary": 115,
+  "size": 135,
+  "stability": 109
+ },
+ "industry": "샘플업종",
+ "key": "s2",
+ "listed": true,
+ "metrics": {
+  "avg_salary_won": 71000000,
+  "avg_tenure_years": 7.5,
+  "commute_minutes": 70,
+  "employees": 800,
+  "operating_margin_pct": 7.6,
+  "postings_12m": 3,
+  "revenue_growth_pct": 5.0,
+  "skill_match": {
+   "mine": 3,
+   "total": 8
+  },
+  "source": "DART 2025 사업보고서"
+ },
+ "name": "샘플회사B",
+ "new_postings": 0,
+ "news": [],
+ "next_expected": {
+  "basis": "recurring_month",
+  "month": "2027-01",
+  "part": "중순"
+ },
+ "open_postings": 0,
+ "postings": [
+  {
+   "closed_on": "2026-10-07",
+   "company_key": "s2",
+   "company_name": "(주)샘플회사B",
+   "d_day": null,
+   "experience": "경력 3년↑",
+   "experience_bucket": "3~5년",
+   "expires_on": "2026-10-06",
+   "first_seen": "2026-09-12",
+   "id": "100010",
+   "job_type": "정규직",
+   "keyword_match": 2,
+   "last_seen": "2026-10-06",
+   "location": "샘플지역",
+   "matched": [
+    "샘플키워드2",
+    "샘플역량4"
+   ],
+   "posted_days": 25,
+   "salary": null,
+   "skills": [
+    "샘플역량6",
+    "샘플역량4",
+    "샘플역량10",
+    "샘플역량8"
+   ],
+   "title": "샘플직무나 경력 채용 (샘플키워드2)",
+   "url": null
+  },
+  {
+   "closed_on": "2026-05-27",
+   "company_key": "s2",
+   "company_name": "(주)샘플회사B",
+   "d_day": null,
+   "experience": "경력 10년↑",
+   "experience_bucket": "10년 이상",
+   "expires_on": "2026-05-26",
+   "first_seen": "2026-05-08",
+   "id": "100009",
+   "job_type": "정규직",
+   "keyword_match": 3,
+   "last_seen": "2026-05-26",
+   "location": "샘플지역",
+   "matched": [
+    "샘플키워드2",
+    "샘플역량4",
+    "샘플역량5"
+   ],
+   "posted_days": 19,
+   "salary": null,
+   "skills": [
+    "샘플역량8",
+    "샘플역량4",
+    "샘플역량10",
+    "샘플역량5"
+   ],
+   "title": "샘플직무가 경력 채용 (샘플키워드2)",
+   "url": null
+  },
+  {
+   "closed_on": "2026-02-09",
+   "company_key": "s2",
+   "company_name": "(주)샘플회사B",
+   "d_day": null,
+   "experience": "경력 3년↑",
+   "experience_bucket": "3~5년",
+   "expires_on": "2026-02-08",
+   "first_seen": "2026-01-13",
+   "id": "100008",
+   "job_type": "정규직",
+   "keyword_match": 2,
+   "last_seen": "2026-02-08",
+   "location": "샘플지역",
+   "matched": [
+    "샘플키워드2",
+    "샘플역량3"
+   ],
+   "posted_days": 27,
+   "salary": null,
+   "skills": [
+    "샘플역량6",
+    "샘플역량9",
+    "샘플역량3",
+    "샘플역량10"
+   ],
+   "title": "샘플직무라 경력 채용 (샘플키워드2)",
+   "url": null
+  },
+  {
+   "closed_on": "2025-10-11",
+   "company_key": "s2",
+   "company_name": "(주)샘플회사B",
+   "d_day": null,
+   "experience": "신입",
+   "experience_bucket": "신입",
+   "expires_on": "2025-10-10",
+   "first_seen": "2025-09-23",
+   "id": "100007",
+   "job_type": "정규직",
+   "keyword_match": 3,
+   "last_seen": "2025-10-10",
+   "location": "샘플지역",
+   "matched": [
+    "샘플키워드2",
+    "샘플역량3",
+    "샘플역량4"
+   ],
+   "posted_days": 18,
+   "salary": null,
+   "skills": [
+    "샘플역량8",
+    "샘플역량7",
+    "샘플역량4",
+    "샘플역량3"
+   ],
+   "title": "샘플직무나 경력 채용 (샘플키워드2)",
+   "url": null
+  },
+  {
+   "closed_on": "2025-06-06",
+   "company_key": "s2",
+   "company_name": "(주)샘플회사B",
+   "d_day": null,
+   "experience": "신입",
+   "experience_bucket": "신입",
+   "expires_on": "2025-06-05",
+   "first_seen": "2025-05-19",
+   "id": "100006",
+   "job_type": "정규직",
+   "keyword_match": 2,
+   "last_seen": "2025-06-05",
+   "location": "샘플지역",
+   "matched": [
+    "샘플키워드2",
+    "샘플역량3"
+   ],
+   "posted_days": 18,
+   "salary": null,
+   "skills": [
+    "샘플역량3",
+    "샘플역량8",
+    "샘플역량6",
+    "샘플역량7"
+   ],
+   "title": "샘플직무라 경력 채용 (샘플키워드2)",
+   "url": null
+  },
+  {
+   "closed_on": "2025-01-27",
+   "company_key": "s2",
+   "company_name": "(주)샘플회사B",
+   "d_day": null,
+   "experience": "신입",
+   "experience_bucket": "신입",
+   "expires_on": "2025-01-26",
+   "first_seen": "2025-01-10",
+   "id": "100005",
+   "job_type": "정규직",
+   "keyword_match": 2,
+   "last_seen": "2025-01-26",
+   "location": "샘플지역",
+   "matched": [
+    "샘플키워드2",
+    "샘플역량3"
+   ],
+   "posted_days": 17,
+   "salary": null,
+   "skills": [
+    "샘플역량8",
+    "샘플역량3",
+    "샘플역량9",
+    "샘플역량6"
+   ],
+   "title": "샘플직무다 경력 채용 (샘플키워드2)",
+   "url": null
+  }
+ ],
+ "region": "샘플지역",
+ "saramin_company_url": null,
+ "score": 96,
+ "score_axes": 5,
+ "season_months": [
+  1,
+  5,
+  9
+ ],
+ "skills": [
+  {
+   "count": 5,
+   "mine": false,
+   "name": "샘플역량8"
+  },
+  {
+   "count": 4,
+   "mine": true,
+   "name": "샘플역량3"
+  },
+  {
+   "count": 4,
+   "mine": false,
+   "name": "샘플역량6"
+  },
+  {
+   "count": 3,
+   "mine": true,
+   "name": "샘플역량4"
+  },
+  {
+   "count": 3,
+   "mine": false,
+   "name": "샘플역량10"
+  },
+  {
+   "count": 2,
+   "mine": false,
+   "name": "샘플역량9"
+  },
+  {
+   "count": 2,
+   "mine": false,
+   "name": "샘플역량7"
+  },
+  {
+   "count": 1,
+   "mine": true,
+   "name": "샘플역량5"
+  }
+ ],
+ "tier": 1
+}
