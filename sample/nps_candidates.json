@@ -1,0 +1,32 @@
+{
+ "s4": {
+  "candidates": [
+   {
+    "active": true,
+    "addr": "샘플시도A 샘플구2",
+    "bzowr_rgst_no": "999997",
+    "data_crt_ym": "2026-11",
+    "seq": "1",
+    "wkpl_nm": "샘플사업장D"
+   },
+   {
+    "active": true,
+    "addr": "샘플시도C 샘플구4",
+    "bzowr_rgst_no": "999997",
+    "data_crt_ym": "2026-11",
+    "seq": "2",
+    "wkpl_nm": "샘플사업장D 2공장"
+   },
+   {
+    "active": false,
+    "addr": "샘플시도D 샘플구5",
+    "bzowr_rgst_no": "999996",
+    "data_crt_ym": "2024-03",
+    "seq": "3",
+    "wkpl_nm": "샘플사업장D"
+   }
+  ],
+  "checked_at": "2026-12-07",
+  "status": "ambiguous"
+ }
+}

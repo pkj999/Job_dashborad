@@ -1,6 +1,22 @@
 {
  "dart_corp_code": null,
- "external": null,
+ "external": {
+  "as_of": "2026-11",
+  "avg_salary_won": 46000000,
+  "cap_assumed": false,
+  "ceiling_hit": false,
+  "ceiling_ratio": 0.62,
+  "employees": 95,
+  "flow_annualized": true,
+  "flow_months": 5,
+  "hire_pct": 25.3,
+  "hires_12m": 24,
+  "leaves_12m": 24,
+  "net_12m": 0,
+  "origin": "auto",
+  "source": "국민연금",
+  "turnover_pct": 25.3
+ },
  "external_history": [],
  "has_news": false,
  "history": {
@@ -108,17 +124,18 @@
   "rounds": 0
  },
  "index_basis": {
-  "salary": null,
-  "size": null,
-  "turnover": null
+  "salary": "external",
+  "salary_ceiling": false,
+  "size": "external",
+  "turnover": "external"
  },
  "indices": {
   "commute": null,
   "fit": null,
   "growth": null,
-  "salary": null,
-  "size": null,
-  "stability": null
+  "salary": 96,
+  "size": 60,
+  "stability": 62
  },
  "industry": null,
  "jobplanet_url": null,
@@ -140,12 +157,90 @@
  "new_postings": 0,
  "news": [],
  "next_expected": null,
+ "nps_history": [
+  {
+   "avg_monthly_income": 3833333,
+   "cap": 6370000,
+   "cap_assumed": false,
+   "ceiling_hit": false,
+   "ceiling_ratio": 0.62,
+   "est_annual_salary": 46000000,
+   "lost_members": 2,
+   "members": 95,
+   "new_members": 2,
+   "notice_amount": null,
+   "rate": 0.09,
+   "ym": "2026-11"
+  },
+  {
+   "avg_monthly_income": 3833333,
+   "cap": 6370000,
+   "cap_assumed": false,
+   "ceiling_hit": false,
+   "ceiling_ratio": 0.62,
+   "est_annual_salary": 46000000,
+   "lost_members": 2,
+   "members": 94,
+   "new_members": 2,
+   "notice_amount": null,
+   "rate": 0.09,
+   "ym": "2026-10"
+  },
+  {
+   "avg_monthly_income": 3833333,
+   "cap": 6370000,
+   "cap_assumed": false,
+   "ceiling_hit": false,
+   "ceiling_ratio": 0.62,
+   "est_annual_salary": 46000000,
+   "lost_members": 2,
+   "members": 93,
+   "new_members": 2,
+   "notice_amount": null,
+   "rate": 0.09,
+   "ym": "2026-09"
+  },
+  {
+   "avg_monthly_income": 3833333,
+   "cap": 6370000,
+   "cap_assumed": false,
+   "ceiling_hit": false,
+   "ceiling_ratio": 0.62,
+   "est_annual_salary": 46000000,
+   "lost_members": 2,
+   "members": 92,
+   "new_members": 2,
+   "notice_amount": null,
+   "rate": 0.09,
+   "ym": "2026-08"
+  },
+  {
+   "avg_monthly_income": 3833333,
+   "cap": 6370000,
+   "cap_assumed": false,
+   "ceiling_hit": false,
+   "ceiling_ratio": 0.62,
+   "est_annual_salary": 46000000,
+   "lost_members": 2,
+   "members": 91,
+   "new_members": 2,
+   "notice_amount": null,
+   "rate": 0.09,
+   "ym": "2026-07"
+  }
+ ],
+ "nps_match": {
+  "addr": "샘플시도B 샘플구3",
+  "bzowr_rgst_no": "999998",
+  "how": "auto",
+  "wkpl_nm": "샘플사업장F"
+ },
  "open_postings": 0,
  "postings": [],
  "region": null,
  "saramin_company_url": null,
- "score": null,
- "score_axes": 0,
+ "score": 82,
+ "score_axes": 2,
  "season_months": [],
  "skills": [],
  "tier": "watch"
