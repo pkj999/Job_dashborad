@@ -22,6 +22,7 @@
   const RELOAD_AFTER_MS = 30 * 60 * 1000;
   const KEY_RE = /^[A-Za-z0-9_-]{1,64}$/;
   const AXES = ['salary', 'stability', 'growth', 'fit', 'commute'];
+  const AXIS_SHORT = { salary: '연봉', stability: '안정성', growth: '성장성', fit: '직무 적합', commute: '통근' };
   const AXIS_LABEL = { salary: '연봉', stability: '회사 규모·안정성', growth: '성장성', fit: '직무 적합도', commute: '통근 거리' };
 
   function loadConn() {
@@ -222,6 +223,7 @@
     details: new Map(),      // key → { summary, notes, error, loading }
     pf: { q: '', status: 'open', watch: false, kw: false, sort: 'recent', limit: 30 },
     mwin: '12m',
+    cf: { tier: 'all', sort: 'score' },   // 관심회사 표: 구분·정렬
     cmp: { keys: null, picking: false },
     weights: null,
     form: null,
@@ -337,7 +339,7 @@
   function postingCard(p, opts = {}) {
     const c = p.company_key ? companyByKey(p.company_key) : null;
     const isCurrent = S.latest && S.latest.current && p.company_key === S.latest.current.key;
-    const label = c ? `${c.name} · ${tierLabel(c.tier)}` : isCurrent ? `${p.company_name || '-'} · 현재 회사` : `${p.company_name || '회사 미상'}${p.keyword_match ? ' · 키워드 매칭' : ''}`;
+    const label = c ? `${c.name} · ${tierLabel(c.tier)}` : isCurrent ? `${p.company_name || '-'} · 현재 회사` : (p.company_name || '회사 미상');
     const d = dday(p);
     const isNew = S.latest.postings.new_ids.includes(p.id);
     const right = opts.newBadge && isNew ? '<span class="new">NEW</span>' : d != null ? `<span class="dd${d <= soonDays() ? ' soon' : ''}">${ddayText(d)}</span>` : (isNew ? '<span class="new">NEW</span>' : '');
@@ -378,23 +380,27 @@
     h += commonBanners();
     if (!L) return h + `<div class="sec">${loadingBlock()}</div>`;
     const c = L.counts || {};
-    h += `<section class="stats">
-      <button class="stat" data-act="toPostings" data-sort="recent"><span class="k">새 공고</span><span class="v c-blue">${fmtInt(c.new)}</span></button>
-      <button class="stat" data-act="toPostings" data-sort="deadline"><span class="k">마감 임박</span><span class="v c-orange">${fmtInt(c.closing_soon)}</span></button>
-      <button class="stat" data-act="tab" data-tab="companies"><span class="k">관심회사</span><span class="v">${fmtInt(c.watch_companies)}</span></button>
+    const watchOpen = companies().reduce((s, x) => s + (x.open_postings || 0), 0);
+    const tier1 = companies().filter(x => x.tier === 1).length;
+    h += `<section class="strip stats">
+      <button class="stat" data-act="toPostings" data-sort="recent"><span class="k">새 공고</span><span class="v c-blue">${fmtInt(c.new)}</span><span class="s">마지막 수집</span></button>
+      <button class="stat" data-act="toPostings" data-sort="deadline"><span class="k">마감 임박</span><span class="v c-orange">${fmtInt(c.closing_soon)}</span><span class="s">${soonDays()}일 안</span></button>
+      <button class="stat" data-act="toPostings" data-sort="recent" data-watch="1"><span class="k">관심회사 공고</span><span class="v">${fmtInt(watchOpen)}</span><span class="s">진행 전체 ${fmtInt(c.open)}</span></button>
+      <button class="stat" data-act="tab" data-tab="companies"><span class="k">관심회사</span><span class="v">${fmtInt(c.watch_companies)}</span><span class="s">1지망 ${tier1}곳</span></button>
     </section>`;
     // 채용 시즌 신호
-    const sig = (L.signals || [])[0];
-    h += `<section class="card dark"><span class="kicker">채용 시즌 신호</span>`;
-    if (sig) {
+    const sigs = L.signals || [];
+    h += `<section class="card dark sigCard"><div class="secHd"><span class="kicker">채용 시즌 신호</span><span class="note">공고 이력 기준 예상</span></div>`;
+    if (sigs.length) {
+      const sig = sigs[0];
       const nx = nextLabel(sig.next_expected, today());
       const months = (sig.season_months || []).map(m => `${m}월`).join('·');
       const text = sig.next_expected.basis === 'recurring_month' && months
         ? `${esc(sig.name)}${josa(sig.name, '은', '는')} 지난 공고 이력상 ${esc(months)}에 공고를 냈어요. 다음 예상 시기는 <b>${esc(nx)}</b>${josa(nx, '이에요', '예요')}.`
         : `${esc(sig.name)}의 공고 간격으로 보면 다음 예상 시기는 <b>${esc(nx)}</b>${josa(nx, '이에요', '예요')}.`;
-      h += `<p class="lead">${text}</p><button class="link" data-act="company" data-key="${esc(sig.key)}">${esc(sig.name)} 카드 보기 →</button>`;
-      const others = (L.signals || []).slice(1, 3);
-      if (others.length) h += `<span class="note">${others.map(s => `${esc(s.name)} ${esc(nextLabel(s.next_expected, today()))}`).join(' · ')}</span>`;
+      h += `<p class="lead">${text}</p>
+        <table class="sig"><tbody>${sigs.slice(0, 5).map(s => `<tr data-act="company" data-key="${esc(s.key)}"><td>${esc(s.name)}</td><td class="when">${esc(nextLabel(s.next_expected, today()))}</td>
+          <td>${s.next_expected.basis === 'recurring_month' ? `매년 ${esc((s.season_months || []).join('·'))}월` : '평균 간격'}</td></tr>`).join('')}</tbody></table>`;
     } else {
       h += `<p class="lead">관심회사의 공고 이력이 2회 이상 쌓이면 다음 채용 시기를 알려 드려요.</p>`;
     }
@@ -403,7 +409,7 @@
     const byId = new Map(L.postings.open.map(p => [p.id, p]));
     const news = L.postings.new_ids.map(id => byId.get(id)).filter(Boolean).slice(0, 3);
     h += `<section class="sec"><div class="secHd"><h2>새로 올라온 공고</h2><button class="more" data-act="toPostings" data-sort="recent">전체 보기</button></div>
-      ${news.length ? news.map(p => postingCard(p, { newBadge: true })).join('') : '<p class="empty">마지막 수집에서 새로 올라온 공고가 없어요.</p>'}</section>`;
+      ${news.length ? `<div class="list plist">${news.map(p => postingCard(p, { newBadge: true })).join('')}</div>` : '<p class="empty">마지막 수집에서 새로 올라온 공고가 없어요.</p>'}</section>`;
     // 마감 임박
     const soon = L.postings.closing_soon_ids.map(id => byId.get(id)).filter(Boolean)
       .map(p => ({ p, d: dday(p) })).filter(x => x.d != null && x.d >= 0 && x.d <= soonDays()).sort((a, b) => a.d - b.d).slice(0, 5);
@@ -413,7 +419,6 @@
       const act = co ? `data-act="company" data-key="${esc(co.key)}"` : url ? `data-act="ext" data-url="${esc(url)}"` : '';
       return `<button class="li" ${act}><span class="two"><span class="s">${esc(co ? co.name : p.company_name || '-')}</span><span class="m">${esc(p.title || '')}</span></span><span class="dd">${ddayText(d)}</span></button>`;
     }).join('')}</div>` : `<p class="empty">${soonDays()}일 안에 마감되는 공고가 없어요.</p>`}</section>`;
-    // 소식
     h += `<section class="sec"><h2 class="secHd">관심회사 소식</h2><p class="empty">뉴스 수집은 준비 중이에요.</p></section>`;
     return h;
   }
@@ -441,7 +446,7 @@
     const shown = rows.slice(0, f.limit);
     let h = `<div class="sortBar"><span>${f.status === 'closed' ? '마감일 최근순' : SORT_LABEL[f.sort]} · ${fmtInt(rows.length)}건</span>${f.status === 'open' ? '<button data-act="sort">정렬 바꾸기</button>' : ''}</div>`;
     if (f.status === 'open') {
-      h += `<section class="sec">${shown.length ? shown.map(p => postingCard(p)).join('') : '<p class="empty">조건에 맞는 진행 중 공고가 없어요.</p>'}
+      h += `<section class="sec">${shown.length ? `<div class="list plist">${shown.map(p => postingCard(p)).join('')}</div>` : '<p class="empty">조건에 맞는 진행 중 공고가 없어요.</p>'}
         ${rows.length > shown.length ? '<button class="moreBtn" data-act="more">더 보기</button>' : ''}</section>`;
       const closed = S.latest.postings.closed.slice(0, 5);
       h += `<section class="sec"><div class="secHd"><h2>마감된 공고</h2><span class="note">사람인에서 내려가도 여기 남아요</span></div>
@@ -470,145 +475,251 @@
     return h + `<div id="plist">${postingListHtml()}</div>`;
   }
 
-  // 관심회사
-  function companyRow(c, base) {
-    const sal = c.indices ? c.indices.salary : null;
-    const size = ratio(c.metrics && c.metrics.employees, base && base.employees);
-    const facts = [
-      `<span>연봉 <b class="${sal == null ? '' : sal > 100 ? 'c-green' : sal < 100 ? 'c-red' : ''}">${sal ?? '-'}</b></span>`,
-      `<span>규모 <b>${size ?? '-'}</b></span>`,
-      `<span>진행 공고 <b>${c.open_postings}</b></span>`,
-    ];
-    if (c.new_postings) facts.push(`<span><b class="c-green">새 공고 ${c.new_postings}</b></span>`);
-    if (c.listed === false) facts.push('<span>비상장 · 지표 일부</span>');
-    if (c.score != null && c.score_axes < 3) facts.push(`<span>지표 ${c.score_axes}개 기준</span>`);
-    const t2 = c.tier !== 1;
-    return `<button class="crow" data-act="company" data-key="${esc(c.key)}">
-      <div class="top"><span class="nm">${esc(c.name)}</span><span class="sc${t2 ? ' t2' : ''}">${c.score ?? '-'}</span></div>
-      <div class="bar${t2 ? ' t2' : ''}"><i data-w="${c.score == null ? 0 : Math.min(c.score, 200) / 2}"></i></div>
-      <div class="facts">${facts.join('')}</div></button>`;
+  // 관심회사(표)
+  const CCOLS = [['score', '종합'], ['salary', '연봉'], ['stability', '안정'], ['growth', '성장'], ['fit', '적합'], ['commute', '통근'], ['open', '진행 공고'], ['next', '다음 시기']];
+  const TIER_GROUPS = [[1, '1지망'], [2, '2지망'], ['watch', '지켜보는 곳']];
+  function fmtMan(v) { return v == null ? '-' : Math.round(v / 10000).toLocaleString('ko-KR'); }
+  function ixCell(v, nps) {
+    if (v == null) return '<span class="ix na">-</span>';
+    return `<span class="ix${v >= 110 ? ' up' : v <= 90 ? ' dn' : ''}">${v}${nps ? '<sup title="국민연금 기준">N</sup>' : ''}</span>`;
+  }
+  function coverageHtml(n) {
+    return `<span class="cov" aria-label="지표 ${n}/5">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}/5</span></span>`;
+  }
+  function sortValue(c, key) {
+    if (key === 'score') return c.score;
+    if (key === 'open') return c.open_postings;
+    if (key === 'next') return c.next_expected ? -Number(c.next_expected.month.replace('-', '')) : null;
+    return c.indices ? c.indices[key] : null;
+  }
+  function sortedCompanies(list) {
+    const k = S.cf.sort;
+    return list.slice().sort((a, b) => {
+      const va = sortValue(a, k), vb = sortValue(b, k);
+      if (va == null && vb == null) return 0;
+      if (va == null) return 1;
+      if (vb == null) return -1;
+      return vb - va;
+    });
+  }
+  function companyTableRow(c) {
+    const b = c.index_basis || {}, ix = c.indices || {};
+    const nx = c.next_expected ? nextLabel(c.next_expected, today()) : '-';
+    return `<tr class="crow" data-act="company" data-key="${esc(c.key)}">
+      <td><button class="coBtn" data-act="company" data-key="${esc(c.key)}"><span class="nm">${esc(c.name)}</span>${coverageHtml(c.score_axes || 0)}</button></td>
+      <td class="sc">${c.score ?? '<span class="ix na">-</span>'}</td>
+      <td>${ixCell(ix.salary, b.salary === 'external')}</td>
+      <td>${ixCell(ix.stability, b.size === 'external' || (b.turnover === 'external' && ix.stability != null && !b.size))}</td>
+      <td>${ixCell(ix.growth)}</td>
+      <td>${ixCell(ix.fit)}</td>
+      <td>${ixCell(ix.commute)}</td>
+      <td><b>${fmtInt(c.open_postings)}</b>${c.new_postings ? ` <span class="c-green">+${c.new_postings}</span>` : ''}<span class="sub2">12개월 ${fmtInt((c.metrics || {}).postings_12m)}</span></td>
+      <td>${esc(nx)}<span class="sub2">${c.season_months && c.season_months.length ? esc(c.season_months.join('·')) + '월' : '&nbsp;'}</span></td></tr>`;
   }
   function viewCompanies() {
     const L = S.latest;
-    let h = `<header class="hd center"><h1>관심회사</h1><div class="row">
+    let h = `<header class="hd"><div class="stack"><span class="meta">${L ? `${companies().length}곳 · ${esc(fmtDot(L.today))} 분석 · 현재 회사 = 100` : '&nbsp;'}</span><h1>관심회사</h1></div><div class="row">
       <button class="pillBtn" data-act="go" data-view="compare">비교</button>
       <button class="iconBtn dark" data-act="addCompany" aria-label="회사 추가">${ICON.plus}</button></div></header>`;
     h += commonBanners();
     if (!L) return h + `<div class="sec">${loadingBlock()}</div>`;
-    const cur = L.current || {}, base = cur.metrics || {};
-    const hasBase = base.avg_salary_won != null || base.employees != null;
-    const cx = (S.latest.current || {}).external;
-    h += `<section class="card dashed base"><div class="top"><span class="lbl">비교 기준 · 현재 회사</span><span class="btns"><button class="miniBtn" data-act="editExt" data-current="1">외부 지표</button><button class="miniBtn" data-act="editCompany" data-current="1">수정</button></span></div>
-      <div class="top"><span class="nm">${esc(cur.name || '현재 회사')}</span><span class="note">평균연봉 100 · 직원 100 기준</span></div>
-      <span class="note">${hasBase ? `아래 수치는 현재 회사를 100으로 놓고 비교한 값이에요. 출처: ${esc(base.source || '-')}` : 'DART 지표가 들어오면 비교 수치가 채워져요.'}</span>
-      <span class="note">${cx ? `외부 지표(${esc(cx.source || '국민연금')} ${esc(fmtYm(cx.as_of))}): 연봉 ${fmtWon(cx.avg_salary_won)} · 퇴사율 ${fmtPct(cx.turnover_pct)}` : '외부 지표(국민연금 기준)를 넣어 두면 비상장사와도 비교할 수 있어요.'}</span></section>`;
-    const groups = [[1, '1지망'], [2, '2지망']];
+    const cur = L.current || {}, base = cur.metrics || {}, cx = cur.external || {};
+    h += `<div class="baseHd"><span class="lbl">비교 기준 · 현재 회사 <b>${esc(cur.name || '현재 회사')}</b></span>
+      <span class="btns"><button class="miniBtn" data-act="editExt" data-current="1">외부 지표</button><button class="miniBtn" data-act="editCompany" data-current="1">수정</button></span></div>
+      <section class="strip">
+        <div><span class="k">연봉 <span class="src d">DART</span></span><span class="v">${fmtMan(base.avg_salary_won)}<small>${base.avg_salary_won == null ? '' : '만'}</small></span><span class="s">국민 ${cx.avg_salary_won == null ? '-' : fmtMan(cx.avg_salary_won) + '만'}</span></div>
+        <div><span class="k">직원 <span class="src d">DART</span></span><span class="v">${fmtInt(base.employees)}</span><span class="s">근속 ${base.avg_tenure_years == null ? '-' : base.avg_tenure_years + '년'}</span></div>
+        <div><span class="k">퇴사율 <span class="src n">국민</span></span><span class="v">${fmtPct(cx.turnover_pct)}</span><span class="s">${cx.as_of ? esc(fmtYm(cx.as_of)) + ' 기준' : '입력 전'}</span></div>
+        <div><span class="k">통근</span><span class="v">${fmtMin(base.commute_minutes)}</span><span class="s">${esc(L.home_region || '')}</span></div>
+      </section>`;
+    if (!companies().length) return h + `<div class="sec"><p class="empty">관심회사가 없어요. 오른쪽 위 [+]로 추가하세요.</p></div>`;
+    const f = S.cf;
+    const segs = [['all', '전체'], ...TIER_GROUPS.map(([t, l]) => [String(t), l])];
+    h += `<div class="tbar"><div class="seg" role="group" aria-label="구분">${segs.map(([v, l]) => `<button class="${f.tier === v ? 'on' : ''}" data-act="cfilter" data-tier="${v}" aria-pressed="${f.tier === v}">${l}</button>`).join('')}</div></div>`;
+    const groups = TIER_GROUPS.filter(([t]) => f.tier === 'all' || f.tier === String(t));
+    let body = '';
     for (const [tier, label] of groups) {
-      const list = companies().filter(c => c.tier === tier);
+      const list = sortedCompanies(companies().filter(c => tier === 'watch' ? c.tier !== 1 && c.tier !== 2 : c.tier === tier));
       if (!list.length) continue;
-      h += `<div class="groupHd"><h2>${label} · ${list.length}곳</h2>${tier === 1 ? '<span class="note">종합점수순 · 현재 회사 = 100</span>' : ''}</div>
-        <section class="card flush">${list.map(c => companyRow(c, base)).join('')}</section>`;
+      body += `<tr class="grp"><td>${label} · ${list.length}곳</td><td colspan="${CCOLS.length}"></td></tr>${list.map(companyTableRow).join('')}`;
     }
-    const watch = companies().filter(c => c.tier !== 1 && c.tier !== 2);
-    if (watch.length) {
-      h += `<div class="groupHd"><h2>지켜보는 곳 · ${watch.length}곳</h2></div>
-        <section class="card"><div class="wchips">${watch.map(c => `<button class="wchip" data-act="company" data-key="${esc(c.key)}">${esc(c.name)}</button>`).join('')}</div></section>`;
-    }
-    if (!companies().length) h += `<div class="sec"><p class="empty">관심회사가 없어요. 오른쪽 위 [+]로 추가하세요.</p></div>`;
+    h += `<div class="tblWrap"><table class="ct"><thead><tr><th>회사 · 지표 충실도</th>${CCOLS.map(([k, l]) =>
+      `<th class="${f.sort === k ? 'on' : ''}"><button data-act="csort" data-sort="${k}" aria-label="${l} 순으로 정렬">${l}${f.sort === k ? ' ↓' : ''}</button></th>`).join('')}</tr></thead>
+      <tbody>${body || `<tr><td colspan="${CCOLS.length + 1}" class="c-sub">이 구분에 회사가 없어요.</td></tr>`}</tbody></table></div>`;
+    const w = L.weights || {};
+    h += `<section class="sec"><div class="legend"><span><i class="up"></i>110 이상</span><span><i class="dn"></i>90 이하</span><span><b class="nmark">N</b> 국민연금 값끼리 비교</span><span>▪ 채워진 지표 수(5개 축)</span></div>
+      <span class="note">열 제목을 누르면 그 순서로 정렬돼요. 표는 가로로 밀어 볼 수 있어요. 가중치: 연봉 ${w.salary ?? '-'} · 안정 ${w.stability ?? '-'} · 성장 ${w.growth ?? '-'} · 적합 ${w.fit ?? '-'} · 통근 ${w.commute ?? '-'}</span></section>`;
     return h;
   }
 
-  // 회사 카드
+  // 회사 카드(탭: 개요·지표·채용·노트)
+  const CTABS = [['overview', '개요'], ['metrics', '지표'], ['hiring', '채용'], ['notes', '노트']];
+  function sparkSvg(values, color) {
+    const vs = values.filter(v => v != null);
+    if (!vs.length) return '<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="15" x2="100" y2="15" stroke="#E3E6EB" stroke-dasharray="2 2"></line></svg>';
+    const mn = Math.min(...vs), mx = Math.max(...vs), span = mx - mn || 1;
+    const pts = values.map((v, i) => v == null ? null : [values.length === 1 ? 96 : 4 + i * 92 / (values.length - 1), 26 - (v - mn) / span * 22]).filter(Boolean);
+    const line = pts.length > 1 ? `<polyline points="${pts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke"></polyline>` : '<line x1="0" y1="15" x2="100" y2="15" stroke="#E3E6EB" stroke-dasharray="2 2"></line>';
+    const last = pts[pts.length - 1];
+    return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">${line}<circle cx="${last[0].toFixed(1)}" cy="${(pts.length > 1 ? last[1] : 15).toFixed(1)}" r="2" fill="${color}"></circle></svg>`;
+  }
+  function barsSvg(counts) {
+    const mx = Math.max(1, ...counts), n = counts.length || 1, w = 100 / n;
+    return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">${counts.map((c, i) => {
+      const hgt = c ? Math.max(2, c / mx * 28) : 1.5;
+      return `<rect x="${(i * w + w * 0.15).toFixed(2)}" y="${(30 - hgt).toFixed(2)}" width="${(w * 0.7).toFixed(2)}" height="${hgt.toFixed(2)}" fill="${c ? '#1D4ED8' : '#E3E6EB'}"></rect>`;
+    }).join('')}</svg>`;
+  }
+  function deltaHtml(a, b, fmt, better = 'high') {
+    if (a == null || b == null) return '<span class="dlt na">-</span>';
+    const df = Math.round((a - b) * 10) / 10;
+    if (df === 0) return '<span class="dlt na">같음</span>';
+    const good = better === 'high' ? df > 0 : df < 0;
+    return `<span class="dlt ${good ? 'up' : 'dn'}">${df > 0 ? '+' : '−'}${fmt(Math.abs(df))}</span>`;
+  }
+  function tierRank(d) {
+    const same = companies().filter(c => c.tier === d.tier && c.score != null).sort((a, b) => b.score - a.score);
+    const i = same.findIndex(c => c.key === d.key);
+    return i < 0 ? null : i + 1;
+  }
+  function indexBars(d) {
+    const w = weights(), sum = AXES.reduce((s, a) => s + Number(w[a] || 0), 0) || 1;
+    const ix = d.indices || {};
+    return `<div class="ib">${AXES.map(a => {
+      const v = ix[a];
+      const left = v == null ? 50 : Math.min(v, 100) / 2, width = v == null ? 0 : Math.abs(Math.min(v, 200) - 100) / 2;
+      return `<div class="row"><span class="lab">${esc(AXIS_SHORT[a])}</span><span class="trk"><i class="${v >= 100 ? 'up' : 'dn'}" data-l="${left}" data-w="${width}"></i><em></em></span><span class="val">${v ?? '-'}</span><span class="w">비중 ${Math.round(Number(w[a] || 0) / sum * 100)}%</span></div>`;
+    }).join('')}<div class="axis"><span></span><span><span>0</span><span>100</span><span>200</span></span><span></span><span></span></div></div>`;
+  }
   function viewCompany(key) {
     const c = companyByKey(key);
     if (c && !S.details.has(key)) setTimeout(() => loadCompany(key), 0);   // 새로고침 뒤 다시 받기
     const st = S.details.get(key) || {};
     const d = st.summary || c;
     if (!d) return backHeader('회사') + '<div class="sec"><p class="empty">회사를 찾을 수 없어요.</p></div>';
-    const L = S.latest, base = (L.current && L.current.metrics) || {}, m = d.metrics || {};
-    const sub = [d.industry, d.listed === true ? '상장' : d.listed === false ? '비상장' : null, d.region].filter(Boolean).join(' · ');
-    let h = backHeader('', `<button class="pillBtn" data-act="editCompany" data-key="${esc(key)}">편집</button>`);
-    h += `<section class="coHead"><div class="l">${d.tier ? `<span class="badge${d.tier === 1 ? '' : ' gray'}">${esc(tierLabel(d.tier))}</span>` : ''}
-      <h1>${esc(d.name)}</h1>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</div>
-      <div class="r"><span>종합점수</span><b>${d.score ?? '-'}</b></div></section>`;
-    // 현재 회사와 비교
-    const salPct = m.avg_salary_won != null && base.avg_salary_won ? (m.avg_salary_won / base.avg_salary_won - 1) * 100 : null;
-    const empX = m.employees != null && base.employees ? m.employees / base.employees : null;
-    const tenD = m.avg_tenure_years != null && base.avg_tenure_years != null ? m.avg_tenure_years - base.avg_tenure_years : null;
-    const good = v => v == null ? '' : v > 0 ? ' c-green' : v < 0 ? ' c-red' : '';
-    h += `<section class="sec"><div class="secHd"><h2>현재 회사와 비교</h2><span class="note">${esc(m.source || '지표 없음 (비상장 또는 수집 전)')}</span></div>
-      <div class="grid2">
-        <div class="mcard"><span class="k">평균 연봉</span><span class="v">${fmtWon(m.avg_salary_won)}</span><span class="d${good(salPct)}">${salPct == null ? '현재 회사와 비교 불가' : `현재 회사 대비 ${fmtPct(salPct, true)}`}</span></div>
-        <div class="mcard"><span class="k">직원 수</span><span class="v">${m.employees == null ? '-' : fmtInt(m.employees) + '명'}</span><span class="d${good(empX == null ? null : empX - 1)}">${empX == null ? '현재 회사와 비교 불가' : `현재 회사의 ${empX.toFixed(1)}배`}</span></div>
-        <div class="mcard"><span class="k">평균 근속</span><span class="v">${m.avg_tenure_years == null ? '-' : m.avg_tenure_years + '년'}</span><span class="d${good(tenD)}">${tenD == null ? '현재 회사와 비교 불가' : tenD === 0 ? '현재 회사와 같음' : `현재 회사보다 ${Math.abs(Math.round(tenD * 10) / 10)}년 ${tenD > 0 ? '김' : '짧음'}`}</span></div>
-        <div class="mcard"><span class="k">매출 성장</span><span class="v">${fmtPct(m.revenue_growth_pct, true)}</span><span class="d">전년 대비${base.revenue_growth_pct != null ? ` · 현재 회사 ${fmtPct(base.revenue_growth_pct, true)}` : ''}</span></div>
+    const v = top(), tab = v.ctab || 'overview';
+    const L = S.latest, cur = L.current || {}, base = cur.metrics || {}, bx = cur.external || {};
+    const m = d.metrics || {}, x = d.external || (c && c.external) || null;
+    const info = [d.industry, d.region, m.commute_minutes ? `통근 ${fmtMin(m.commute_minutes)}` : null].filter(Boolean).join(' · ');
+    const rank = tierRank(d);
+    let h = backHeader('', `<button class="pillBtn" data-act="editCompany" data-key="${esc(key)}">편집</button>`).replace('class="hdBack', 'class="hdBack flat');
+    h += `<section class="coTop"><div class="coRow"><div class="l">
+        <div class="badges">${d.tier ? `<span class="badge${d.tier === 1 ? '' : ' gray'}">${esc(tierLabel(d.tier))}</span>` : ''}${d.listed === true ? '<span class="badge gray">상장</span>' : d.listed === false ? '<span class="badge gray">비상장</span>' : ''}</div>
+        <h1>${esc(d.name)}</h1>${info ? `<span class="info">${esc(info)}</span>` : ''}</div>
+      <div class="scoreBox"><span class="k">종합 (현재=100)</span><b>${d.score ?? '-'}</b><span class="r">${rank ? `${esc(tierLabel(d.tier))} ${rank}위 · ` : ''}지표 ${d.score_axes || 0}/5</span></div></div></section>
+      <nav class="ctabs" role="tablist">${CTABS.map(([k, l]) => `<button role="tab" class="${k === tab ? 'on' : ''}" data-act="ctab" data-tab="${k}" aria-selected="${k === tab}">${l}</button>`).join('')}</nav>`;
+    const needSummary = () => `<div class="sec"><p class="empty" role="status">${st.error ? esc(st.error) : '상세 정보를 불러오는 중이에요…'}</p>${st.error ? `<button class="moreBtn" data-act="retryCompany" data-key="${esc(key)}">다시 시도</button>` : ''}</div>`;
+    const hist = d.history || {};
+
+    if (tab === 'overview') {
+      const salDart = m.avg_salary_won != null;
+      const sal = salDart ? m.avg_salary_won : x && x.avg_salary_won;
+      const salBase = salDart ? base.avg_salary_won : bx.avg_salary_won;
+      const emp = m.employees != null ? m.employees : x && x.employees;
+      h += `<section class="card"><div class="facts4">
+        <div><span class="k">평균 연봉 ${sal == null ? '' : salDart ? '<span class="src d">DART</span>' : '<span class="src n">국민</span>'}</span><b>${sal == null ? '-' : fmtMan(sal) + '만'}</b><span class="d">${salBase && sal != null ? `현재 대비 ${fmtPct((sal / salBase - 1) * 100, true)}` : '현재와 비교 불가'}</span></div>
+        <div><span class="k">직원 수 ${emp == null ? '' : m.employees != null ? '<span class="src d">DART</span>' : '<span class="src n">국민</span>'}</span><b>${emp == null ? '-' : fmtInt(emp) + '명'}</b><span class="d">${m.avg_tenure_years != null ? `평균 근속 ${m.avg_tenure_years}년` : '&nbsp;'}</span></div>
+        <div><span class="k">연 퇴사율 <span class="src n">국민</span></span><b>${fmtPct(x && x.turnover_pct)}</b><span class="d">${bx.turnover_pct != null ? `현재 ${fmtPct(bx.turnover_pct)}` : '현재 회사 값 없음'}</span></div>
+        <div><span class="k">진행 공고</span><b>${fmtInt(d.open_postings)}건</b><span class="d">12개월 ${fmtInt(m.postings_12m)}건</span></div>
+      </div></section>
+      <section class="card"><div class="secHd"><h2>점수 구성</h2><span class="note">현재 회사 100 기준 · 0~200</span></div>${indexBars(d)}
+        ${d.score_axes != null && d.score_axes < 3 ? `<span class="note">지표가 ${d.score_axes}개뿐이라 점수 신뢰도가 낮아요. [지표] 탭에서 외부 지표를 넣으면 보완돼요.</span>` : ''}</section>
+      <section class="card"><div class="secHd"><h2>채용 시기</h2><button class="more" data-act="ctab" data-tab="hiring">채용 탭 →</button></div>
+        <p class="lead">${d.season_months && d.season_months.length
+          ? `주로 <b>${esc(d.season_months.map(x2 => x2 + '월').join('·'))}</b>에 공고를 내요.${d.next_expected ? ` 다음 예상: <b>${esc(nextLabel(d.next_expected, ''))}</b>` : ''}`
+          : d.next_expected ? `다음 예상: <b>${esc(nextLabel(d.next_expected, ''))}</b>` : '공고 이력이 2회 이상 쌓이면 주기와 다음 예상 시기를 계산해요.'}</p></section>`;
+      if (!st.summary) return h + needSummary();
+      const sUrl = safeUrl(d.saramin_company_url, ['saramin.co.kr']);
+      const corp = /^\d{8}$/.test(d.dart_corp_code || '') ? d.dart_corp_code : null;
+      const dUrl = corp ? `https://dart.fss.or.kr/dsab007/main.do?option=corp&textCrpCik=${corp}` : null;
+      const jUrl = safeUrl(d.jobplanet_url, ['jobplanet.co.kr']);
+      const kUrl = safeUrl(d.kreditjob_url, ['kreditjob.com']);
+      const lnk = (url, label, sub) => url
+        ? `<a class="linkBtn" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><b>${label}</b><span>${sub}</span></a>`
+        : `<button class="linkBtn off" data-act="editCompany" data-key="${esc(key)}"><b>${label}</b><span>주소 등록</span></button>`;
+      h += `<section class="sec"><h2 class="secHd">바로가기</h2><div class="links4">
+        ${lnk(sUrl, '사람인', '기업정보·공고')}
+        ${dUrl ? `<a class="linkBtn" href="${esc(dUrl)}" target="_blank" rel="noopener noreferrer"><b>DART</b><span>공시</span></a>` : '<span class="linkBtn off" aria-disabled="true"><b>DART</b><span>대상 아님</span></span>'}
+        ${lnk(jUrl, '잡플래닛', '리뷰·평점')}
+        ${lnk(kUrl, '크레딧잡', '입퇴사·연봉')}
       </div></section>`;
-    h += extSection(key, d.external || (c && c.external), (L.current || {}).external);
-    if (!st.summary) {
-      h += `<div class="sec"><p class="empty" role="status">${st.error ? esc(st.error) : '공고 이력과 노트를 불러오는 중이에요…'}</p>${st.error ? `<button class="moreBtn" data-act="retryCompany" data-key="${esc(key)}">다시 시도</button>` : ''}</div>`;
       return h;
     }
-    // 공고 이력
-    const hist = d.history || {};
-    const months = hist.months || [];
-    const mid = months.length > 12 ? months[12].month : null;
-    h += `<section class="card"><h2>공고 이력 · 최근 24개월</h2>
-      <div class="months" aria-label="월별 공고 수">${months.map(x => `<i class="${x.count >= 2 ? 'on' : x.count === 1 ? 'on1' : ''}" title="${esc(fmtYm(x.month))} ${x.count}건"></i>`).join('')}</div>
-      <div class="axis"><span>${esc(fmtYm(months[0] && months[0].month))}</span><span>${esc(fmtYm(mid))}</span><span>${esc(fmtYm(months.length && months[months.length - 1].month))}</span></div>
-      <div class="trio"><div><span>공고 수</span><b>${fmtInt(hist.postings_24m)}건</b></div>
-        <div><span>평균 간격</span><b>${hist.avg_interval_days == null ? '-' : (hist.avg_interval_days / 30.4).toFixed(1) + '개월'}</b></div>
-        <div><span>평균 게시</span><b>${hist.avg_posted_days == null ? '-' : hist.avg_posted_days + '일'}</b></div></div>
-      <p class="hint">${d.season_months && d.season_months.length
-        ? `주로 <b>${esc(d.season_months.map(x => x + '월').join('·'))}</b>에 공고를 내요.${d.next_expected ? ` 다음 예상: ${esc(nextLabel(d.next_expected, ''))}` : ''}`
-        : '공고 이력이 2회 이상 쌓이면 주기와 다음 예상 시기를 계산해요.'}</p></section>`;
-    // 역량
-    const skills = d.skills || [];
-    const mine = skills.filter(s => s.mine).length;
-    h += `<section class="card"><div class="secHd"><h2>자주 요구하는 역량</h2>${skills.length ? `<span class="note c-green"><b>내 경험 ${mine}/${skills.length}</b></span>` : ''}</div>
-      ${skills.length ? `<div class="kws">${skills.map(s => `<span class="kw${s.mine ? ' ok' : ''}">${esc(s.name)}${s.mine ? ' ✓' : ''}</span>`).join('')}</div>
-      <span class="note">최근 24개월 공고 ${fmtInt(hist.postings_24m)}건의 키워드에서 집계</span>` : '<p class="empty">공고가 쌓이면 자주 요구하는 역량을 보여 드려요.</p>'}</section>`;
-    // 이 회사 공고
-    const ps = (d.postings || []).slice(0, 5);
-    if (ps.length) {
-      h += `<section class="sec"><h2 class="secHd">이 회사 공고</h2><div class="list">${ps.map(p => {
+
+    if (tab === 'metrics') {
+      const r = (k, a, b, dl) => `<tr><td>${k}</td><td><b>${a}</b></td><td>${b}</td><td>${dl}</td></tr>`;
+      const man = v => v == null ? '-' : fmtMan(v) + '만';
+      const p1 = v => `${Math.round(v * 10) / 10}`;
+      h += `<section class="card flush"><div class="secHd pad"><h2>지표 비교</h2><span class="note">이 회사 / 현재 회사</span></div>
+        <table class="mt"><thead><tr><th>항목</th><th>이 회사</th><th>현재</th><th>차이</th></tr></thead><tbody>
+        <tr class="sep"><td colspan="4"><span class="src d">DART</span> ${esc(m.source || '지표 없음 (비상장 또는 수집 전)')}</td></tr>
+        ${r('평균 연봉', man(m.avg_salary_won), man(base.avg_salary_won), deltaHtml(m.avg_salary_won, base.avg_salary_won, v => fmtMan(v) + '만'))}
+        ${r('직원 수', fmtInt(m.employees), fmtInt(base.employees), deltaHtml(m.employees, base.employees, fmtInt))}
+        ${r('평균 근속', m.avg_tenure_years == null ? '-' : m.avg_tenure_years + '년', base.avg_tenure_years == null ? '-' : base.avg_tenure_years + '년', deltaHtml(m.avg_tenure_years, base.avg_tenure_years, v => p1(v) + '년'))}
+        ${r('매출 성장', fmtPct(m.revenue_growth_pct, true), fmtPct(base.revenue_growth_pct, true), deltaHtml(m.revenue_growth_pct, base.revenue_growth_pct, v => p1(v) + '%p'))}
+        ${r('영업이익률', fmtPct(m.operating_margin_pct), fmtPct(base.operating_margin_pct), deltaHtml(m.operating_margin_pct, base.operating_margin_pct, v => p1(v) + '%p'))}
+        <tr class="sep"><td colspan="4"><span class="src n">국민연금</span> ${x ? `${esc(fmtYm(x.as_of))} · 직접 입력` : '아직 입력 안 함'}<button class="miniBtn" data-act="editExt" data-key="${esc(key)}">${x ? '갱신' : '입력'}</button></td></tr>
+        ${x ? `${r('평균 연봉(추정)', man(x.avg_salary_won), man(bx.avg_salary_won), deltaHtml(x.avg_salary_won, bx.avg_salary_won, v => fmtMan(v) + '만'))}
+        ${r('가입자 수', fmtInt(x.employees), fmtInt(bx.employees), deltaHtml(x.employees, bx.employees, fmtInt))}
+        ${r('12개월 입사/퇴사', `${fmtInt(x.hires_12m)}/${fmtInt(x.leaves_12m)}`, `${fmtInt(bx.hires_12m)}/${fmtInt(bx.leaves_12m)}`, deltaHtml(x.net_12m, bx.net_12m, v => fmtInt(v) + '명'))}
+        ${r('연 퇴사율', fmtPct(x.turnover_pct), fmtPct(bx.turnover_pct), deltaHtml(x.turnover_pct, bx.turnover_pct, v => p1(v) + '%p', 'low'))}`
+          : '<tr><td colspan="4" class="c-sub">비상장사 비교에 필요해요. 크레딧잡 등에서 본 국민연금 기준 연봉·가입자·입퇴사자 수를 넣으면 같은 출처끼리 비교해요.</td></tr>'}
+        <tr class="sep"><td colspan="4"><span class="src s">사람인</span> 공고 기반</td></tr>
+        ${r('12개월 공고', fmtInt(m.postings_12m) + '건', '-', '<span class="dlt na">-</span>')}
+        ${r('요구 역량 일치', m.skill_match ? `${m.skill_match.mine}/${m.skill_match.total}` : '-', '-', '<span class="dlt na">-</span>')}
+        ${r('통근', fmtMin(m.commute_minutes), fmtMin(base.commute_minutes), deltaHtml(m.commute_minutes, base.commute_minutes, v => fmtInt(v) + '분', 'low'))}
+        </tbody></table></section>`;
+      if (!st.summary) return h + needSummary();
+      const eh = (d.external_history || []).slice().reverse();
+      h += `<section class="card"><div class="secHd"><h2>추세</h2><span class="note">기록이 쌓일수록 길어져요</span></div><div class="spark">
+        <div><span class="k">월별 공고 · 24개월</span><span class="v">${fmtInt(hist.postings_24m)}건</span>${barsSvg((hist.months || []).map(o => o.count))}</div>
+        <div><span class="k">가입자 수 <span class="src n">국민</span></span><span class="v">${x && x.employees != null ? fmtInt(x.employees) + '명' : '-'}</span>${sparkSvg(eh.map(o => o.employees), '#6D28D9')}<span class="k">기록 ${eh.length}건${eh.length < 2 ? ' · 2건부터 선' : ` · ${esc(fmtYm(eh[0].as_of))}~`}</span></div>
+      </div></section>`;
+      return h;
+    }
+
+    if (!st.summary) return h + needSummary();
+
+    if (tab === 'hiring') {
+      const months = hist.months || [];
+      const mid = months.length > 12 ? months[12].month : null;
+      h += `<section class="card"><h2>공고 이력 · 최근 24개월</h2>
+        <div class="months" aria-label="월별 공고 수">${months.map(o => `<i class="${o.count >= 2 ? 'on' : o.count === 1 ? 'on1' : ''}" title="${esc(fmtYm(o.month))} ${o.count}건"></i>`).join('')}</div>
+        <div class="axis"><span>${esc(fmtYm(months[0] && months[0].month))}</span><span>${esc(fmtYm(mid))}</span><span>${esc(fmtYm(months.length && months[months.length - 1].month))}</span></div>
+        <div class="trio"><div><span>공고 수</span><b>${fmtInt(hist.postings_24m)}건</b></div>
+          <div><span>평균 간격</span><b>${hist.avg_interval_days == null ? '-' : (hist.avg_interval_days / 30.4).toFixed(1) + '개월'}</b></div>
+          <div><span>평균 게시</span><b>${hist.avg_posted_days == null ? '-' : hist.avg_posted_days + '일'}</b></div></div>
+        <p class="hint">${d.season_months && d.season_months.length
+          ? `주로 <b>${esc(d.season_months.map(o => o + '월').join('·'))}</b>에 공고를 내요.${d.next_expected ? ` 다음 예상: ${esc(nextLabel(d.next_expected, ''))}` : ''}`
+          : '공고 이력이 2회 이상 쌓이면 주기와 다음 예상 시기를 계산해요.'}</p></section>`;
+      const skills = d.skills || [];
+      const mine = skills.filter(s => s.mine).length;
+      h += `<section class="card"><div class="secHd"><h2>자주 요구하는 역량</h2>${skills.length ? `<span class="note c-green"><b>내 경험 ${mine}/${skills.length}</b></span>` : ''}</div>
+        ${skills.length ? `<div class="kws">${skills.map(s => `<span class="kw${s.mine ? ' ok' : ''}">${esc(s.name)}${s.mine ? ' ✓' : ''}</span>`).join('')}</div>
+        <span class="note">최근 24개월 공고 ${fmtInt(hist.postings_24m)}건의 키워드에서 집계</span>` : '<p class="empty">공고가 쌓이면 자주 요구하는 역량을 보여 드려요.</p>'}</section>`;
+      const ps = (d.postings || []).slice(0, 10);
+      h += `<section class="sec"><h2 class="secHd">이 회사 공고</h2>${ps.length ? `<div class="list">${ps.map(p => {
         const url = safeUrl(p.url);
         const dd = dday(p);
         const right = p.closed_on ? `<span class="period">마감</span>` : `<span class="dd">${ddayText(dd) || '진행 중'}</span>`;
         const inner = `<div class="lineTop"><span class="m">${esc(p.title || '')}</span>${right}</div><span class="period">${fmtDot(p.first_seen)} ~ ${p.closed_on ? fmtShortDot(p.last_seen) + ` · ${p.posted_days}일 게시` : '진행 중'}</span>`;
         return url ? `<a class="li col" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${inner}</a>` : `<div class="li col">${inner}</div>`;
-      }).join('')}</div></section>`;
+      }).join('')}</div>` : '<p class="empty">최근 24개월 공고가 없어요.</p>'}</section>`;
+      return h;
     }
-    // 소식
-    h += `<section class="sec"><h2 class="secHd">최근 소식</h2><p class="empty">뉴스 수집은 준비 중이에요.</p></section>`;
+
     // 노트
     const n = st.notes;
-    const list = arr => Array.isArray(arr) && arr.filter(Boolean).length ? `<ul>${arr.filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="c-sub">-</p>';
+    const list = arr => Array.isArray(arr) && arr.filter(Boolean).length ? `<ul>${arr.filter(Boolean).map(o => `<li>${esc(o)}</li>`).join('')}</ul>` : '<p class="c-sub">-</p>';
     h += `<section class="card"><div class="secHd"><h2>면접 준비 노트</h2><button class="miniBtn" data-act="editNote" data-key="${esc(key)}">편집</button></div>
       ${n ? `<div class="noteBlk"><span class="k">사업 요약</span><p>${esc(n.business_summary || '-')}</p></div>
         <div class="noteBlk"><span class="k">내 경험과 연결할 점</span>${list(n.my_connections)}</div>
         <div class="noteBlk"><span class="k">예상 질문</span>${list(n.expected_questions)}</div>
-        ${n.memo ? `<div class="noteBlk"><span class="k">메모</span><p>${esc(n.memo)}</p></div>` : ''}`
-        : `<p class="empty">아직 노트가 없어요. [편집]을 눌러 사업 요약, 내 경험과 연결할 점, 예상 질문을 적어 두세요.</p>`}</section>`;
-    // 바로가기
-    const sUrl = safeUrl(d.saramin_company_url, ['saramin.co.kr']);
-    const corp = /^\d{8}$/.test(d.dart_corp_code || '') ? d.dart_corp_code : null;
-    const dUrl = corp ? `https://dart.fss.or.kr/dsab007/main.do?option=corp&textCrpCik=${corp}` : null;
-    const jUrl = safeUrl(d.jobplanet_url, ['jobplanet.co.kr']);
-    const kUrl = safeUrl(d.kreditjob_url, ['kreditjob.com']);
-    const ext = (url, label, sub) => url
-      ? `<a class="linkBtn" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><b>${label}</b><span>${sub}</span></a>`
-      : `<button class="linkBtn off" data-act="editCompany" data-key="${esc(key)}"><b>${label}</b><span>주소 등록</span></button>`;
-    h += `<section class="sec"><h2 class="secHd">바로가기</h2><div class="links4">
-      ${ext(sUrl, '사람인', '기업정보·공고')}
-      ${dUrl ? `<a class="linkBtn" href="${esc(dUrl)}" target="_blank" rel="noopener noreferrer"><b>DART</b><span>공시</span></a>` : '<span class="linkBtn off" aria-disabled="true"><b>DART</b><span>대상 아님</span></span>'}
-      ${ext(jUrl, '잡플래닛', '리뷰·평점')}
-      ${ext(kUrl, '크레딧잡', '입퇴사·연봉')}
-    </div></section>`;
+        ${n.memo ? `<div class="noteBlk"><span class="k">메모</span><p>${esc(n.memo)}</p></div>` : ''}
+        ${n.updated_at ? `<span class="note">마지막 수정 ${esc(fmtDot(n.updated_at))}</span>` : ''}`
+        : `<p class="empty">아직 노트가 없어요. [편집]을 눌러 사업 요약, 내 경험과 연결할 점, 예상 질문을 적어 두세요.</p>`}</section>
+      <section class="sec"><h2 class="secHd">최근 소식</h2><p class="empty">뉴스 수집은 준비 중이에요.</p></section>`;
     return h;
-  }
-  function githubUrl(rest) {
-    if (!S.conn) return null;
-    return `https://github.com/${encodeURIComponent(S.conn.owner)}/${encodeURIComponent(S.conn.repo)}/${rest}`;
   }
 
   // 비교
@@ -1019,28 +1130,6 @@
       hire_pct: hi != null && emp ? r1(hi / emp * 100) : null,
       net_12m: hi != null && lv != null ? hi - lv : null };
   }
-  function extSection(key, x, bx) {
-    const edit = `<button class="miniBtn" data-act="editExt" data-key="${esc(key)}">${x ? '갱신' : '입력'}</button>`;
-    if (!x) {
-      return `<section class="card"><div class="secHd"><h2>외부 지표 · 국민연금 기준</h2>${edit}</div>
-        <p class="empty">비상장사도 비교할 수 있게 크레딧잡 등에서 본 국민연금 기준 평균 연봉, 가입자 수, 최근 12개월 입사자·퇴사자 수를 직접 적어 두세요. 넣을 때마다 기록이 쌓여요.</p></section>`;
-    }
-    const vs = (v, b, fmt, better) => {
-      if (v == null || b == null) return '<span class="d">현재 회사 값 없음</span>';
-      const diff = v - b;
-      const cls = diff === 0 ? '' : (better === 'high' ? diff > 0 : diff < 0) ? ' c-green' : ' c-red';
-      return `<span class="d${cls}">현재 ${fmt(b)}</span>`;
-    };
-    const net = x.net_12m == null ? '-' : `${x.net_12m > 0 ? '+' : ''}${fmtInt(x.net_12m)}명`;
-    return `<section class="card"><div class="secHd"><h2>외부 지표 · ${esc(x.source || '국민연금')} 기준</h2>${edit}</div>
-      <span class="note">${esc(fmtYm(x.as_of))} 기준 · 직접 입력 · 같은 출처끼리만 점수에 반영</span>
-      <div class="kv">
-        <div><span class="k">평균 연봉(추정)</span><b>${fmtWon(x.avg_salary_won)}</b>${vs(x.avg_salary_won, bx && bx.avg_salary_won, fmtWon, 'high')}</div>
-        <div><span class="k">가입자 수</span><b>${x.employees == null ? '-' : fmtInt(x.employees) + '명'}</b>${vs(x.employees, bx && bx.employees, v => fmtInt(v) + '명', 'high')}</div>
-        <div><span class="k">12개월 입사 / 퇴사</span><b>${fmtInt(x.hires_12m)} / ${fmtInt(x.leaves_12m)}</b><span class="d">순증 ${net}</span></div>
-        <div><span class="k">연 퇴사율</span><b>${fmtPct(x.turnover_pct)}</b>${vs(x.turnover_pct, bx && bx.turnover_pct, fmtPct, 'low')}</div>
-      </div></section>`;
-  }
   function viewExtEdit() {
     const E = S.edit;
     let h = backHeader(E && E.title ? `${E.title} 외부 지표` : '외부 지표');
@@ -1379,6 +1468,7 @@
   }
   // CSP(style-src 'self') 때문에 HTML 안 style 속성 대신 여기서 크기를 넣음
   function applySizes(root) {
+    root.querySelectorAll('[data-l]').forEach(el => { el.style.left = Math.max(0, Math.min(100, Number(el.dataset.l) || 0)) + '%'; });
     root.querySelectorAll('[data-w]').forEach(el => { el.style.width = Math.max(0, Math.min(100, Number(el.dataset.w) || 0)) + '%'; });
     root.querySelectorAll('[data-h]').forEach(el => { el.style.height = Math.max(0, Math.min(100, Number(el.dataset.h) || 0)) + '%'; });
     root.querySelectorAll('[data-cols]').forEach(el => { el.style.gridTemplateColumns = `repeat(${Number(el.dataset.cols) || 1}, minmax(0, 1fr))`; });
@@ -1474,9 +1564,12 @@
       case 'back': history.back(); break;
       case 'go': push({ name: el.dataset.view }); break;
       case 'company': openCompany(el.dataset.key); break;
+      case 'ctab': if (top().name === 'company') { top().ctab = el.dataset.tab; render(); window.scrollTo(0, 0); } break;
+      case 'cfilter': S.cf.tier = el.dataset.tier; render(); break;
+      case 'csort': S.cf.sort = el.dataset.sort; render(); break;
       case 'retryCompany': S.details.delete(el.dataset.key); render(); loadCompany(el.dataset.key); break;
       case 'ext': { const u = safeUrl(el.dataset.url); if (u) window.open(u, '_blank', 'noopener,noreferrer'); break; }
-      case 'toPostings': S.pf.status = 'open'; S.pf.sort = el.dataset.sort || 'recent'; S.pf.limit = 30; setTab('postings'); break;
+      case 'toPostings': S.pf.status = 'open'; S.pf.sort = el.dataset.sort || 'recent'; S.pf.watch = el.dataset.watch === '1'; S.pf.limit = 30; setTab('postings'); break;
       case 'chip': {
         const c = el.dataset.chip;
         if (c === 'open' || c === 'closed') S.pf.status = c; else S.pf[c] = !S.pf[c];
