@@ -675,7 +675,7 @@
         ${r('매출 성장', fmtPct(m.revenue_growth_pct, true), fmtPct(base.revenue_growth_pct, true), deltaHtml(m.revenue_growth_pct, base.revenue_growth_pct, v => p1(v) + '%p'))}
         ${r('영업이익률', fmtPct(m.operating_margin_pct), fmtPct(base.operating_margin_pct), deltaHtml(m.operating_margin_pct, base.operating_margin_pct, v => p1(v) + '%p'))}
         <tr class="sep"><td colspan="4">${x ? extTag(x) : '<span class="src n">국민연금</span>'} ${x ? `${esc(fmtYm(x.as_of))} · ${x.origin === 'auto' ? '자동 수집' : '직접 입력'}` : '값 없음'}<button class="miniBtn" data-act="editExt" data-key="${esc(key)}">직접 입력</button><button class="miniBtn" data-act="npsPick" data-key="${esc(key)}">사업장</button></td></tr>
-        ${x && x.origin === 'auto' && d.nps_match && d.nps_match.wkpl_nm ? `<tr><td colspan="4" class="c-sub">사업장: ${esc(d.nps_match.wkpl_nm)}${d.nps_match.addr ? ` · ${esc(d.nps_match.addr)}` : ''}</td></tr>` : ''}
+        ${x && x.origin === 'auto' && d.nps_match && d.nps_match.wkpl_nm ? `<tr><td colspan="4" class="c-sub">사업장: ${esc(d.nps_match.wkpl_nm)}${d.nps_match.addr ? ` · ${esc(d.nps_match.addr)}` : ''}${d.nps_match.how === 'auto' ? ' · 이름으로 자동 선택(맞는지 [사업장]에서 확인)' : ''}</td></tr>` : ''}
         ${x ? `${r('평균 연봉(추정)', man(x.avg_salary_won) + ceilNote(x), man(bx.avg_salary_won) + ceilNote(bx), deltaHtml(x.avg_salary_won, bx.avg_salary_won, v => fmtMan(v) + '만'))}
         ${x.ceiling_hit || bx.ceiling_hit ? `<tr><td colspan="4" class="ceilRow">국민연금은 기준소득월액 상한이 있어서 연봉이 높은 회사는 실제보다 낮게 나와요.${m.avg_salary_won != null ? ' 이 회사는 DART 연봉을 우선 보세요.' : ''}</td></tr>` : ''}
         ${r('가입자 수', fmtInt(x.employees), fmtInt(bx.employees), deltaHtml(x.employees, bx.employees, fmtInt))}
@@ -1322,7 +1322,7 @@
       const info = E.cands[k] || {};
       const list = Array.isArray(info.candidates) ? info.candidates : [];
       const pick = E.picks[k];
-      const stWord = { ambiguous: '후보가 여러 곳', none: '이름으로 못 찾음', matched: '선택됨', auto: '자동으로 찾음' }[info.status] || '';
+      const stWord = { ambiguous: '후보가 여러 곳', none: '이름으로 못 찾음', suspect: '규모가 DART와 달라 확인 필요', matched: '선택됨', auto: '자동으로 찾음(이름 일치)' }[info.status] || '';
       h += `<section class="card flush"><div class="secHd pad"><h2>${esc(name)}</h2><span class="note">${esc(stWord)}${info.checked_at ? ` · ${esc(fmtDot(info.checked_at))} 확인` : ''}</span></div>
         ${pick ? `<p class="pad note">지금 선택: <b>${esc(pick.wkpl_nm || '-')}</b>${pick.addr ? ` · ${esc(pick.addr)}` : ''} <button class="miniBtn" data-act="npsChoose" data-key="${esc(k)}" data-i="" ${E.saving ? 'disabled' : ''}>선택 해제</button></p>` : ''}
         ${list.length ? `<div class="list">${list.map((o, i) => {
@@ -1346,7 +1346,7 @@
       S.edit.cands = cands && typeof cands === 'object' && !Array.isArray(cands) ? cands : {};
       const all = [(wl && wl.current_company) || {}].concat((wl && wl.companies) || []);
       all.forEach(c => { if (c && KEY_RE.test(c.key || '') && c.nps && typeof c.nps === 'object') S.edit.picks[c.key] = c.nps; });
-      if (!key) Object.keys(S.edit.cands).forEach(k => { const st = (S.edit.cands[k] || {}).status; if (st !== 'ambiguous' && st !== 'none') delete S.edit.cands[k]; });
+      if (!key) Object.keys(S.edit.cands).forEach(k => { const st = (S.edit.cands[k] || {}).status; if (st !== 'ambiguous' && st !== 'none' && st !== 'suspect') delete S.edit.cands[k]; });
       S.edit.loading = false;
     } catch (e) { S.edit.error = e.message; }
     if (top().name === 'npsPick') render();
