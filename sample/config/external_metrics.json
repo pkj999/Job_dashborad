@@ -1,0 +1,66 @@
+{
+ "companies": {
+  "current": [
+   {
+    "as_of": "2026-11",
+    "avg_salary_won": 48000000,
+    "employees": 290,
+    "hires_12m": 41,
+    "leaves_12m": 38,
+    "memo": "",
+    "source": "국민연금"
+   },
+   {
+    "as_of": "2026-05",
+    "avg_salary_won": 47000000,
+    "employees": 287,
+    "hires_12m": 40,
+    "leaves_12m": 35,
+    "memo": "",
+    "source": "국민연금"
+   }
+  ],
+  "s1": [
+   {
+    "as_of": "2026-11",
+    "avg_salary_won": 61000000,
+    "employees": 1180,
+    "hires_12m": 160,
+    "leaves_12m": 95,
+    "memo": "",
+    "source": "국민연금"
+   }
+  ],
+  "s4": [
+   {
+    "as_of": "2026-11",
+    "avg_salary_won": 45000000,
+    "employees": 140,
+    "hires_12m": 30,
+    "leaves_12m": 34,
+    "memo": "",
+    "source": "국민연금"
+   },
+   {
+    "as_of": "2026-08",
+    "avg_salary_won": 44000000,
+    "employees": 144,
+    "hires_12m": 29,
+    "leaves_12m": 30,
+    "memo": "",
+    "source": "국민연금"
+   }
+  ],
+  "s5": [
+   {
+    "as_of": "2026-10",
+    "avg_salary_won": 52000000,
+    "employees": 210,
+    "hires_12m": 35,
+    "leaves_12m": 18,
+    "memo": "",
+    "source": "국민연금"
+   }
+  ]
+ }
+}

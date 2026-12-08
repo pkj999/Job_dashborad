@@ -1,5 +1,36 @@
 {
  "dart_corp_code": null,
+ "external": {
+  "as_of": "2026-11",
+  "avg_salary_won": 45000000,
+  "employees": 140,
+  "hire_pct": 21.4,
+  "hires_12m": 30,
+  "leaves_12m": 34,
+  "net_12m": -4,
+  "source": "국민연금",
+  "turnover_pct": 24.3
+ },
+ "external_history": [
+  {
+   "as_of": "2026-11",
+   "avg_salary_won": 45000000,
+   "employees": 140,
+   "hires_12m": 30,
+   "leaves_12m": 34,
+   "memo": "",
+   "source": "국민연금"
+  },
+  {
+   "as_of": "2026-08",
+   "avg_salary_won": 44000000,
+   "employees": 144,
+   "hires_12m": 29,
+   "leaves_12m": 30,
+   "memo": "",
+   "source": "국민연금"
+  }
+ ],
  "has_news": false,
  "history": {
   "avg_interval_days": null,
@@ -105,16 +136,23 @@
   "postings_24m": 1,
   "rounds": 1
  },
+ "index_basis": {
+  "salary": "external",
+  "size": "external",
+  "turnover": "external"
+ },
  "indices": {
   "commute": null,
   "fit": 0,
   "growth": null,
-  "salary": null,
-  "size": null,
-  "stability": null
+  "salary": 94,
+  "size": 74,
+  "stability": 70
  },
  "industry": "샘플업종",
+ "jobplanet_url": null,
  "key": "s4",
+ "kreditjob_url": null,
  "listed": false,
  "metrics": {
   "avg_salary_won": null,
@@ -166,8 +204,8 @@
  ],
  "region": "샘플지역",
  "saramin_company_url": null,
- "score": 0,
- "score_axes": 1,
+ "score": 60,
+ "score_axes": 3,
  "season_months": [],
  "skills": [
   {
@@ -178,12 +216,12 @@
   {
    "count": 1,
    "mine": false,
-   "name": "샘플역량6"
+   "name": "샘플역량7"
   },
   {
    "count": 1,
    "mine": false,
-   "name": "샘플역량7"
+   "name": "샘플역량6"
   }
  ],
  "tier": 2

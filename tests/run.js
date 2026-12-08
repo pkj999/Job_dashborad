@@ -77,6 +77,9 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     check('회사 카드: 24칸', await page.locator('.months i').count() === 24);
     check('회사 카드: 내 경험 n/m', await page.getByText(/내 경험 \d+\/\d+/).isVisible());
     check('회사 카드: 노트 표시', await page.getByText('샘플 사업 요약입니다.').isVisible());
+    check('회사 카드: 외부 지표 칸', await page.getByText('외부 지표 · 국민연금 기준').isVisible() && (await page.locator('.kv').innerText()).includes('퇴사율'));
+    check('회사 카드: 바로가기 4개', await page.locator('.links4 .linkBtn').count() === 4);
+    check('회사 카드: 주소 없으면 등록 버튼', await page.locator('.links4 button.linkBtn', { hasText: '잡플래닛' }).count() === 1);
     check('회사 카드: 주소에 회사 정보 없음', !page.url().includes('?') && !page.url().includes('#'), page.url());
     await shot(page, '4-company');
     await page.goBack();
@@ -370,6 +373,52 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     check('편집: 가중치 저장', sc.weights.commute === 40 && sc.home_region === JSON.parse(readSample('config/scoring.json')).home_region);
     await page.goBack();
 
+    // 외부 지표: 비상장사(s4)에 새 달 기록 추가 → 지우기
+    await page.locator('.tab[data-tab="companies"]').click();
+    await page.locator('.crow[data-key="s4"]').click();
+    await page.getByText('공고 이력 · 최근 24개월').waitFor();
+    await page.locator('[data-act="editExt"]').click();
+    await page.locator('[data-efield="as_of"]').waitFor();
+    check('외부 지표: 지난 값 미리 채움', (await page.inputValue('[data-efield="employees"]')) === '140');
+    check('외부 지표: 기록 표', await page.locator('table.dt tbody tr').count() === 2);
+    await shot(page, '12-ext-edit');
+    await page.fill('[data-efield="as_of"]', '2026-13');
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    check('외부 지표: 연월 검사', (await page.locator('.msg.err').innerText()).includes('연월'));
+    await page.fill('[data-efield="as_of"]', '2026-12');
+    await page.fill('[data-efield="salary_man"]', '460000');
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    check('외부 지표: 연봉 단위 검사', (await page.locator('.msg.err').innerText()).includes('만원'));
+    await page.fill('[data-efield="salary_man"]', '4,600');
+    await page.fill('[data-efield="leaves_12m"]', '28');
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    await page.getByText('공고 이력 · 최근 24개월').waitFor();
+    const ex = cfgOf('external_metrics.json').companies.s4;
+    const dec = ex.find(r => r.as_of === '2026-12');
+    check('외부 지표: 새 달 기록 추가(기존 유지)', ex.length === 3 && dec && dec.avg_salary_won === 46000000 && dec.leaves_12m === 28 && dec.employees === 140, JSON.stringify(dec));
+    check('외부 지표: 카드에 바로 반영', (await page.locator('.kv').innerText()).includes('20%'));
+    await page.locator('[data-act="editExt"]').click();
+    await page.locator('table.dt').waitFor();
+    page.once('dialog', d => d.accept());
+    await page.locator('[data-act="delExt"][data-asof="2026-08"]').click();
+    await page.waitForFunction(() => document.getElementById('toast').textContent.includes('기록을 지웠어요'));
+    check('외부 지표: 기록 지우기', cfgOf('external_metrics.json').companies.s4.length === 2 && await page.locator('table.dt tbody tr').count() === 2);
+    await page.goBack();
+    await page.getByText('공고 이력 · 최근 24개월').waitFor();
+
+    // 잡플래닛 주소 등록
+    await page.locator('.links4 button.linkBtn', { hasText: '잡플래닛' }).click();
+    await page.locator('[data-efield="jobplanet_url"]').waitFor();
+    await page.fill('[data-efield="jobplanet_url"]', 'https://jobplanet.evil.com/x');
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    check('바로가기: 잡플래닛 주소 검사', (await page.locator('.msg.err').innerText()).includes('jobplanet'));
+    await page.fill('[data-efield="jobplanet_url"]', 'https://www.jobplanet.co.kr/companies/0/info');
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    await page.getByText('공고 이력 · 최근 24개월').waitFor();
+    check('바로가기: 잡플래닛 주소 저장', cfgOf('watchlist.json').companies.find(c => c.key === 's4').jobplanet_url === 'https://www.jobplanet.co.kr/companies/0/info');
+    check('바로가기: 저장 후 링크로 바뀜', await page.locator('.links4 a.linkBtn', { hasText: '잡플래닛' }).getAttribute('href') === 'https://www.jobplanet.co.kr/companies/0/info');
+    await page.goBack();
+
     // 권한 없는 토큰
     forbid = true;
     await page.locator('[data-act="editCompany"][data-current="1"]').click();
@@ -379,7 +428,7 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     check('편집: 쓰기 권한 없으면 안내', (await page.locator('.msg.err').innerText()).includes('Read and write'));
     forbid = false;
 
-    check('편집: 허용된 파일에만 PUT', puts.every(x => /^config\/(watchlist|keywords|scoring)\.json$|^data\/notes\/[A-Za-z0-9_-]+\.json$/.test(x.path)));
+    check('편집: 허용된 파일에만 PUT', puts.every(x => /^config\/(watchlist|keywords|scoring|external_metrics)\.json$|^data\/notes\/[A-Za-z0-9_-]+\.json$/.test(x.path)));
     check('편집: 콘솔 오류 없음', errors.filter(e => !/status of 40[349]/.test(e)).length === 0, errors.join(' | '));
     await ctx.close();
   }

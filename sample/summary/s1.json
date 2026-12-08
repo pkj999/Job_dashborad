@@ -1,5 +1,27 @@
 {
  "dart_corp_code": "99999991",
+ "external": {
+  "as_of": "2026-11",
+  "avg_salary_won": 61000000,
+  "employees": 1180,
+  "hire_pct": 13.6,
+  "hires_12m": 160,
+  "leaves_12m": 95,
+  "net_12m": 65,
+  "source": "국민연금",
+  "turnover_pct": 8.1
+ },
+ "external_history": [
+  {
+   "as_of": "2026-11",
+   "avg_salary_won": 61000000,
+   "employees": 1180,
+   "hires_12m": 160,
+   "leaves_12m": 95,
+   "memo": "",
+   "source": "국민연금"
+  }
+ ],
  "has_news": false,
  "history": {
   "avg_interval_days": 183,
@@ -105,16 +127,23 @@
   "postings_24m": 4,
   "rounds": 4
  },
+ "index_basis": {
+  "salary": "DART",
+  "size": "DART",
+  "turnover": "external"
+ },
  "indices": {
   "commute": 80,
   "fit": 143,
   "growth": 108,
   "salary": 126,
   "size": 150,
-  "stability": 137
+  "stability": 129
  },
  "industry": "샘플업종",
+ "jobplanet_url": null,
  "key": "s1",
+ "kreditjob_url": null,
  "listed": true,
  "metrics": {
   "avg_salary_won": 78000000,
@@ -268,7 +297,7 @@
  ],
  "region": "샘플지역",
  "saramin_company_url": null,
- "score": 123,
+ "score": 122,
  "score_axes": 5,
  "season_months": [
   3,
@@ -288,12 +317,12 @@
   {
    "count": 2,
    "mine": true,
-   "name": "샘플역량5"
+   "name": "샘플역량4"
   },
   {
    "count": 2,
    "mine": true,
-   "name": "샘플역량4"
+   "name": "샘플역량5"
   },
   {
    "count": 2,
@@ -302,13 +331,13 @@
   },
   {
    "count": 1,
-   "mine": true,
-   "name": "샘플역량3"
+   "mine": false,
+   "name": "샘플역량6"
   },
   {
    "count": 1,
-   "mine": false,
-   "name": "샘플역량6"
+   "mine": true,
+   "name": "샘플역량3"
   }
  ],
  "tier": 1

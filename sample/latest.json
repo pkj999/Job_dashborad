@@ -28,14 +28,30 @@
  "collect_date": "2026-12-07",
  "companies": [
   {
+   "external": {
+    "as_of": "2026-11",
+    "avg_salary_won": 61000000,
+    "employees": 1180,
+    "hire_pct": 13.6,
+    "hires_12m": 160,
+    "leaves_12m": 95,
+    "net_12m": 65,
+    "source": "국민연금",
+    "turnover_pct": 8.1
+   },
    "has_news": false,
+   "index_basis": {
+    "salary": "DART",
+    "size": "DART",
+    "turnover": "external"
+   },
    "indices": {
     "commute": 80,
     "fit": 143,
     "growth": 108,
     "salary": 126,
     "size": 150,
-    "stability": 137
+    "stability": 129
    },
    "industry": "샘플업종",
    "key": "s1",
@@ -63,7 +79,7 @@
    },
    "open_postings": 0,
    "region": "샘플지역",
-   "score": 123,
+   "score": 122,
    "score_axes": 5,
    "season_months": [
     3,
@@ -72,7 +88,13 @@
    "tier": 1
   },
   {
+   "external": null,
    "has_news": false,
+   "index_basis": {
+    "salary": "DART",
+    "size": "DART",
+    "turnover": null
+   },
    "indices": {
     "commute": 57,
     "fit": 75,
@@ -117,7 +139,13 @@
    "tier": 1
   },
   {
+   "external": null,
    "has_news": false,
+   "index_basis": {
+    "salary": "DART",
+    "size": "DART",
+    "turnover": null
+   },
    "indices": {
     "commute": 114,
     "fit": 25,
@@ -162,14 +190,30 @@
    "tier": 2
   },
   {
+   "external": {
+    "as_of": "2026-11",
+    "avg_salary_won": 45000000,
+    "employees": 140,
+    "hire_pct": 21.4,
+    "hires_12m": 30,
+    "leaves_12m": 34,
+    "net_12m": -4,
+    "source": "국민연금",
+    "turnover_pct": 24.3
+   },
    "has_news": false,
+   "index_basis": {
+    "salary": "external",
+    "size": "external",
+    "turnover": "external"
+   },
    "indices": {
     "commute": null,
     "fit": 0,
     "growth": null,
-    "salary": null,
-    "size": null,
-    "stability": null
+    "salary": 94,
+    "size": 74,
+    "stability": 70
    },
    "industry": "샘플업종",
    "key": "s4",
@@ -193,20 +237,36 @@
    "next_expected": null,
    "open_postings": 1,
    "region": "샘플지역",
-   "score": 0,
-   "score_axes": 1,
+   "score": 60,
+   "score_axes": 3,
    "season_months": [],
    "tier": 2
   },
   {
+   "external": {
+    "as_of": "2026-10",
+    "avg_salary_won": 52000000,
+    "employees": 210,
+    "hire_pct": 16.7,
+    "hires_12m": 35,
+    "leaves_12m": 18,
+    "net_12m": 17,
+    "source": "국민연금",
+    "turnover_pct": 8.6
+   },
    "has_news": false,
+   "index_basis": {
+    "salary": "external",
+    "size": "external",
+    "turnover": "external"
+   },
    "indices": {
     "commute": null,
     "fit": null,
     "growth": null,
-    "salary": null,
-    "size": null,
-    "stability": null
+    "salary": 108,
+    "size": 88,
+    "stability": 101
    },
    "industry": null,
    "key": "s5",
@@ -227,13 +287,19 @@
    "next_expected": null,
    "open_postings": 0,
    "region": null,
-   "score": null,
-   "score_axes": 0,
+   "score": 105,
+   "score_axes": 2,
    "season_months": [],
    "tier": "watch"
   },
   {
+   "external": null,
    "has_news": false,
+   "index_basis": {
+    "salary": null,
+    "size": null,
+    "turnover": null
+   },
    "indices": {
     "commute": null,
     "fit": null,
@@ -276,6 +342,37 @@
   "watch_companies": 6
  },
  "current": {
+  "external": {
+   "as_of": "2026-11",
+   "avg_salary_won": 48000000,
+   "employees": 290,
+   "hire_pct": 14.1,
+   "hires_12m": 41,
+   "leaves_12m": 38,
+   "net_12m": 3,
+   "source": "국민연금",
+   "turnover_pct": 13.1
+  },
+  "external_history": [
+   {
+    "as_of": "2026-11",
+    "avg_salary_won": 48000000,
+    "employees": 290,
+    "hires_12m": 41,
+    "leaves_12m": 38,
+    "memo": "",
+    "source": "국민연금"
+   },
+   {
+    "as_of": "2026-05",
+    "avg_salary_won": 47000000,
+    "employees": 287,
+    "hires_12m": 40,
+    "leaves_12m": 35,
+    "memo": "",
+    "source": "국민연금"
+   }
+  ],
   "indices": {
    "commute": 100,
    "fit": 100,
@@ -302,7 +399,7 @@
   "score_axes": 5
  },
  "exclude_keywords": [],
- "generated_at": "2026-12-08T07:40:45+09:00",
+ "generated_at": "2026-12-08T11:10:20+09:00",
  "home_region": "인천",
  "market": {
   "12m": {
