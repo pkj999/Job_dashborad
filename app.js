@@ -813,6 +813,26 @@
         ${top.map(s => { const pct = Math.round(s.count / m.total * 100); return `<div class="hb"><span class="${s.mine ? 'mine' : ''}">${esc(s.name)}${s.mine ? ' ✓' : ''}</span><div class="track"><i class="${s.mine ? 'g' : 'o'}" data-w="${pct}"></i></div><b>${pct}%</b></div>`; }).join('')}
         <div class="legend"><span><i class="g"></i>내 경험 있음</span><span><i class="o"></i>아직 없음</span></div></section>`;
     }
+    // 요구 역량 증감(최근 3개월 vs 이전 9개월, 기간 버튼과 상관없이 고정)
+    const tr = (L.market || {}).skill_trend;
+    if (tr) {
+      const ok = tr.rising.length || tr.falling.length;
+      const trow = (x, up) => `<tr><td class="${x.mine ? 'mine' : ''}">${esc(x.name)}${x.mine ? ' ✓' : ''}</td><td>${x.base_pct}%</td><td>${x.recent_pct}%</td><td class="${up ? 'c-green' : 'c-red'}"><b>${x.delta_pp > 0 ? '+' : '−'}${Math.abs(x.delta_pp)}%p</b></td></tr>`;
+      h += `<section class="card flush"><div class="secHd pad"><h2>요구 역량 증감</h2><span class="note">최근 ${tr.recent_months}개월 ${fmtInt(tr.recent_total)}건 vs 이전 ${tr.base_months}개월 ${fmtInt(tr.base_total)}건</span></div>
+        ${ok ? `<table class="mt trend"><thead><tr><th>역량</th><th>이전</th><th>최근</th><th>변화</th></tr></thead><tbody>
+          ${tr.rising.length ? `<tr class="sep"><td colspan="4">늘어난 역량</td></tr>${tr.rising.map(x => trow(x, true)).join('')}` : ''}
+          ${tr.falling.length ? `<tr class="sep"><td colspan="4">줄어든 역량</td></tr>${tr.falling.map(x => trow(x, false)).join('')}` : ''}
+        </tbody></table>
+        <p class="note pad">공고 중 그 역량을 언급한 비율의 차이예요. ✓는 내 역량. ${tr.recent_total < 20 ? '최근 공고 수가 적어서 변동이 크게 나올 수 있어요.' : ''}</p>`
+        : `<p class="empty pad">두 기간 모두 관련 공고가 5건 이상 쌓이면 늘어나고 줄어든 역량을 보여 드려요.</p>`}</section>`;
+    }
+    // 지역 분포
+    if (m.regions && m.regions.length) {
+      const home = (L.home_region || '').trim();
+      h += `<section class="card"><div class="secHd"><h2>지역 분포</h2><span class="note">시·도 기준 · 공고 ${fmtInt(m.region_postings)}건</span></div>
+        ${m.regions.map(r => `<div class="hb"><span class="${r.home ? 'mine' : ''}">${esc(r.name)}${r.home ? ' · 집' : ''}</span><div class="track"><i class="${r.home ? 'g' : ''}" data-w="${r.pct}"></i></div><b>${r.pct}%</b></div>`).join('')}
+        <span class="note">한 공고에 지역이 여러 개면 각각 세서 합이 100%를 넘을 수 있어요.${home ? ` 집 지역: ${esc(home)}` : ''}</span></section>`;
+    }
     const cl = (L.checklist || []).map(x => typeof x === 'string' ? { name: x, status: '아직 없음' } : x);
     h += `<section class="card dark"><span class="kicker">3년 준비 체크리스트</span>
       <p class="lead">${cl.length ? '1년간 자주 나왔지만 아직 내 역량 목록에 없는 것들이에요. 지금 회사에서 경험할 기회를 찾아보세요.' : '많이 요구되는 역량을 이미 다 갖고 있어요.'}</p>
