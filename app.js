@@ -204,8 +204,16 @@
       if (S.mode === 'sample') return getLocalJSON(`sample/config/${name}`);
       return (await ghGetJSON(S.conn, `config/${name}`)).data;
     },
+    async npsCandidates() {
+      if (S.mode === 'sample') return getLocalJSON('sample/nps_candidates.json');
+      return (await ghGetJSON(S.conn, 'data/nps_candidates.json')).data;
+    },
+    async postingDetails() {
+      if (S.mode === 'sample') return getLocalJSON('sample/notes/postings_detail.json');
+      return (await ghGetJSON(S.conn, 'data/notes/postings_detail.json')).data;
+    },
     async notes(key) {
-      if (!KEY_RE.test(key)) return null;
+      if (!KEY_RE.test(key) || key === 'postings_detail') return null;
       if (S.mode === 'sample') return getLocalJSON(`sample/notes/${key}.json`);
       return (await ghGetJSON(S.conn, `data/notes/${key}.json`)).data;
     },
@@ -355,8 +363,13 @@
         ${tags.length ? `<div class="tags">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
         ${p.keyword_match ? `<div class="mt"><b>내 키워드 ${p.keyword_match}개 일치</b><span>${esc(matched.join(' · '))}</span></div>` : ''}
       </${tagName}>
-      ${url && c ? `<a class="ext" href="${esc(url)}" target="_blank" rel="noopener noreferrer">사람인에서 공고 보기 ↗</a>` : ''}
+      <div class="pacts">${url && c ? `<a class="ext" href="${esc(url)}" target="_blank" rel="noopener noreferrer">사람인에서 공고 보기 ↗</a>` : ''}${detailBtn(p, 'ext')}</div>
     </article>`;
+  }
+  function detailBtn(p, cls = 'miniBtn') {
+    if (!p || !KEY_RE.test(String(p.id || ''))) return '';
+    const has = p.has_detail || (S.detailIds && S.detailIds.has(String(p.id)));
+    return `<button class="${cls} det${has ? ' on' : ''}" data-act="detailEdit" data-id="${esc(p.id)}" aria-label="${esc((p.title || '공고') + ' 자격요건 ' + (has ? '보기·고치기' : '붙여넣기'))}">${has ? '자격요건 ✓' : '자격요건 붙여넣기'}</button>`;
   }
   function closedItem(p) {
     const c = p.company_key ? companyByKey(p.company_key) : null;
@@ -479,10 +492,13 @@
   const CCOLS = [['score', '종합'], ['salary', '연봉'], ['stability', '안정'], ['growth', '성장'], ['fit', '적합'], ['commute', '통근'], ['open', '진행 공고'], ['next', '다음 시기']];
   const TIER_GROUPS = [[1, '1지망'], [2, '2지망'], ['watch', '지켜보는 곳']];
   function fmtMan(v) { return v == null ? '-' : Math.round(v / 10000).toLocaleString('ko-KR'); }
-  function ixCell(v, nps) {
+  function ixCell(v, nps, ceil) {
     if (v == null) return '<span class="ix na">-</span>';
-    return `<span class="ix${v >= 110 ? ' up' : v <= 90 ? ' dn' : ''}">${v}${nps ? '<sup title="국민연금 기준">N</sup>' : ''}</span>`;
+    return `<span class="ix${v >= 110 ? ' up' : v <= 90 ? ' dn' : ''}">${v}${nps ? '<sup title="국민연금 기준">N</sup>' : ''}${ceil ? '<sup class="ceilMk" title="국민연금 상한에 걸려 실제보다 낮을 수 있음">↓</sup>' : ''}</span>`;
   }
+  // 외부 지표 출처: 자동 수집(국민연금 API) = "국민연금 추정", 화면에서 넣은 값 = "국민연금 입력"
+  function extTag(x) { return `<span class="src n">${x && x.origin === 'auto' ? '국민연금 추정' : '국민연금 입력'}</span>`; }
+  function ceilNote(x) { return x && x.ceiling_hit ? '<span class="ceil">실제보다 낮을 수 있음</span>' : ''; }
   function coverageHtml(n) {
     return `<span class="cov" aria-label="지표 ${n}/5">${[0, 1, 2, 3, 4].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}/5</span></span>`;
   }
@@ -508,7 +524,7 @@
     return `<tr class="crow" data-act="company" data-key="${esc(c.key)}">
       <td><button class="coBtn" data-act="company" data-key="${esc(c.key)}"><span class="nm">${esc(c.name)}</span>${coverageHtml(c.score_axes || 0)}</button></td>
       <td class="sc">${c.score ?? '<span class="ix na">-</span>'}</td>
-      <td>${ixCell(ix.salary, b.salary === 'external')}</td>
+      <td>${ixCell(ix.salary, b.salary === 'external', b.salary_ceiling)}</td>
       <td>${ixCell(ix.stability, b.size === 'external' || (b.turnover === 'external' && ix.stability != null && !b.size))}</td>
       <td>${ixCell(ix.growth)}</td>
       <td>${ixCell(ix.fit)}</td>
@@ -617,9 +633,9 @@
       const salBase = salDart ? base.avg_salary_won : bx.avg_salary_won;
       const emp = m.employees != null ? m.employees : x && x.employees;
       h += `<section class="card"><div class="facts4">
-        <div><span class="k">평균 연봉 ${sal == null ? '' : salDart ? '<span class="src d">DART</span>' : '<span class="src n">국민</span>'}</span><b>${sal == null ? '-' : fmtMan(sal) + '만'}</b><span class="d">${salBase && sal != null ? `현재 대비 ${fmtPct((sal / salBase - 1) * 100, true)}` : '현재와 비교 불가'}</span></div>
-        <div><span class="k">직원 수 ${emp == null ? '' : m.employees != null ? '<span class="src d">DART</span>' : '<span class="src n">국민</span>'}</span><b>${emp == null ? '-' : fmtInt(emp) + '명'}</b><span class="d">${m.avg_tenure_years != null ? `평균 근속 ${m.avg_tenure_years}년` : '&nbsp;'}</span></div>
-        <div><span class="k">연 퇴사율 <span class="src n">국민</span></span><b>${fmtPct(x && x.turnover_pct)}</b><span class="d">${bx.turnover_pct != null ? `현재 ${fmtPct(bx.turnover_pct)}` : '현재 회사 값 없음'}</span></div>
+        <div><span class="k">평균 연봉 ${sal == null ? '' : salDart ? '<span class="src d">DART</span>' : extTag(x)}</span><b>${sal == null ? '-' : fmtMan(sal) + '만'}</b><span class="d">${salBase && sal != null ? `현재 대비 ${fmtPct((sal / salBase - 1) * 100, true)}` : '현재와 비교 불가'}</span>${!salDart && sal != null && (x.ceiling_hit || bx.ceiling_hit) ? ceilNote({ ceiling_hit: true }) : ''}</div>
+        <div><span class="k">직원 수 ${emp == null ? '' : m.employees != null ? '<span class="src d">DART</span>' : extTag(x)}</span><b>${emp == null ? '-' : fmtInt(emp) + '명'}</b><span class="d">${m.avg_tenure_years != null ? `평균 근속 ${m.avg_tenure_years}년` : '&nbsp;'}</span></div>
+        <div><span class="k">연 퇴사율 ${x ? extTag(x) : ''}</span><b>${fmtPct(x && x.turnover_pct)}</b><span class="d">${x && x.flow_annualized ? `${x.flow_months}개월치를 1년으로 환산` : bx.turnover_pct != null ? `현재 ${fmtPct(bx.turnover_pct)}` : '현재 회사 값 없음'}</span></div>
         <div><span class="k">진행 공고</span><b>${fmtInt(d.open_postings)}건</b><span class="d">12개월 ${fmtInt(m.postings_12m)}건</span></div>
       </div></section>
       <section class="card"><div class="secHd"><h2>점수 구성</h2><span class="note">현재 회사 100 기준 · 0~200</span></div>${indexBars(d)}
@@ -658,12 +674,14 @@
         ${r('평균 근속', m.avg_tenure_years == null ? '-' : m.avg_tenure_years + '년', base.avg_tenure_years == null ? '-' : base.avg_tenure_years + '년', deltaHtml(m.avg_tenure_years, base.avg_tenure_years, v => p1(v) + '년'))}
         ${r('매출 성장', fmtPct(m.revenue_growth_pct, true), fmtPct(base.revenue_growth_pct, true), deltaHtml(m.revenue_growth_pct, base.revenue_growth_pct, v => p1(v) + '%p'))}
         ${r('영업이익률', fmtPct(m.operating_margin_pct), fmtPct(base.operating_margin_pct), deltaHtml(m.operating_margin_pct, base.operating_margin_pct, v => p1(v) + '%p'))}
-        <tr class="sep"><td colspan="4"><span class="src n">국민연금</span> ${x ? `${esc(fmtYm(x.as_of))} · 직접 입력` : '아직 입력 안 함'}<button class="miniBtn" data-act="editExt" data-key="${esc(key)}">${x ? '갱신' : '입력'}</button></td></tr>
-        ${x ? `${r('평균 연봉(추정)', man(x.avg_salary_won), man(bx.avg_salary_won), deltaHtml(x.avg_salary_won, bx.avg_salary_won, v => fmtMan(v) + '만'))}
+        <tr class="sep"><td colspan="4">${x ? extTag(x) : '<span class="src n">국민연금</span>'} ${x ? `${esc(fmtYm(x.as_of))} · ${x.origin === 'auto' ? '자동 수집' : '직접 입력'}` : '값 없음'}<button class="miniBtn" data-act="editExt" data-key="${esc(key)}">직접 입력</button><button class="miniBtn" data-act="npsPick" data-key="${esc(key)}">사업장</button></td></tr>
+        ${x && x.origin === 'auto' && d.nps_match && d.nps_match.wkpl_nm ? `<tr><td colspan="4" class="c-sub">사업장: ${esc(d.nps_match.wkpl_nm)}${d.nps_match.addr ? ` · ${esc(d.nps_match.addr)}` : ''}</td></tr>` : ''}
+        ${x ? `${r('평균 연봉(추정)', man(x.avg_salary_won) + ceilNote(x), man(bx.avg_salary_won) + ceilNote(bx), deltaHtml(x.avg_salary_won, bx.avg_salary_won, v => fmtMan(v) + '만'))}
+        ${x.ceiling_hit || bx.ceiling_hit ? `<tr><td colspan="4" class="ceilRow">국민연금은 기준소득월액 상한이 있어서 연봉이 높은 회사는 실제보다 낮게 나와요.${m.avg_salary_won != null ? ' 이 회사는 DART 연봉을 우선 보세요.' : ''}</td></tr>` : ''}
         ${r('가입자 수', fmtInt(x.employees), fmtInt(bx.employees), deltaHtml(x.employees, bx.employees, fmtInt))}
-        ${r('12개월 입사/퇴사', `${fmtInt(x.hires_12m)}/${fmtInt(x.leaves_12m)}`, `${fmtInt(bx.hires_12m)}/${fmtInt(bx.leaves_12m)}`, deltaHtml(x.net_12m, bx.net_12m, v => fmtInt(v) + '명'))}
+        ${r(x.flow_annualized ? `12개월 입사/퇴사<span class="sub2">${x.flow_months}개월치 환산</span>` : '12개월 입사/퇴사', `${fmtInt(x.hires_12m)}/${fmtInt(x.leaves_12m)}`, `${fmtInt(bx.hires_12m)}/${fmtInt(bx.leaves_12m)}`, deltaHtml(x.net_12m, bx.net_12m, v => fmtInt(v) + '명'))}
         ${r('연 퇴사율', fmtPct(x.turnover_pct), fmtPct(bx.turnover_pct), deltaHtml(x.turnover_pct, bx.turnover_pct, v => p1(v) + '%p', 'low'))}`
-          : '<tr><td colspan="4" class="c-sub">비상장사 비교에 필요해요. 크레딧잡 등에서 본 국민연금 기준 연봉·가입자·입퇴사자 수를 넣으면 같은 출처끼리 비교해요.</td></tr>'}
+          : '<tr><td colspan="4" class="c-sub">비상장사 비교에 필요해요. 국민연금 API로 주 1회 자동 수집해요. 사업장을 못 찾았다면 [사업장]에서 고르거나 회사 정보에 사업자등록번호를 넣어 주세요. 크레딧잡 등에서 본 값을 [직접 입력]해도 돼요.</td></tr>'}
         <tr class="sep"><td colspan="4"><span class="src s">사람인</span> 공고 기반</td></tr>
         ${r('12개월 공고', fmtInt(m.postings_12m) + '건', '-', '<span class="dlt na">-</span>')}
         ${r('요구 역량 일치', m.skill_match ? `${m.skill_match.mine}/${m.skill_match.total}` : '-', '-', '<span class="dlt na">-</span>')}
@@ -671,9 +689,13 @@
         </tbody></table></section>`;
       if (!st.summary) return h + needSummary();
       const eh = (d.external_history || []).slice().reverse();
+      const nh = (d.nps_history || []).filter(o => o && o.ym && o.members != null).slice().sort((a, b) => a.ym < b.ym ? -1 : 1);
+      const useN = nh.length >= eh.length && nh.length > 0;
+      const series = useN ? nh.map(o => o.members) : eh.map(o => o.employees);
+      const from = useN ? (nh[0] && nh[0].ym) : (eh[0] && eh[0].as_of);
       h += `<section class="card"><div class="secHd"><h2>추세</h2><span class="note">기록이 쌓일수록 길어져요</span></div><div class="spark">
         <div><span class="k">월별 공고 · 24개월</span><span class="v">${fmtInt(hist.postings_24m)}건</span>${barsSvg((hist.months || []).map(o => o.count))}</div>
-        <div><span class="k">가입자 수 <span class="src n">국민</span></span><span class="v">${x && x.employees != null ? fmtInt(x.employees) + '명' : '-'}</span>${sparkSvg(eh.map(o => o.employees), '#6D28D9')}<span class="k">기록 ${eh.length}건${eh.length < 2 ? ' · 2건부터 선' : ` · ${esc(fmtYm(eh[0].as_of))}~`}</span></div>
+        <div><span class="k">가입자 수 ${useN ? '<span class="src n">국민연금 추정</span>' : '<span class="src n">국민연금 입력</span>'}</span><span class="v">${x && x.employees != null ? fmtInt(x.employees) + '명' : '-'}</span>${sparkSvg(series, '#6D28D9')}<span class="k">기록 ${series.length}건${series.length < 2 ? ' · 2건부터 선' : ` · ${esc(fmtYm(from))}~`}</span></div>
       </div></section>`;
       return h;
     }
@@ -696,14 +718,15 @@
       const mine = skills.filter(s => s.mine).length;
       h += `<section class="card"><div class="secHd"><h2>자주 요구하는 역량</h2>${skills.length ? `<span class="note c-green"><b>내 경험 ${mine}/${skills.length}</b></span>` : ''}</div>
         ${skills.length ? `<div class="kws">${skills.map(s => `<span class="kw${s.mine ? ' ok' : ''}">${esc(s.name)}${s.mine ? ' ✓' : ''}</span>`).join('')}</div>
-        <span class="note">최근 24개월 공고 ${fmtInt(hist.postings_24m)}건의 키워드에서 집계</span>` : '<p class="empty">공고가 쌓이면 자주 요구하는 역량을 보여 드려요.</p>'}</section>`;
+        <span class="note">최근 24개월 공고 ${fmtInt(hist.postings_24m)}건의 제목·직무 키워드와 직접 붙여 넣은 자격요건에서 집계</span>` : '<p class="empty">공고가 쌓이면 자주 요구하는 역량을 보여 드려요.</p>'}</section>`;
       const ps = (d.postings || []).slice(0, 10);
       h += `<section class="sec"><h2 class="secHd">이 회사 공고</h2>${ps.length ? `<div class="list">${ps.map(p => {
         const url = safeUrl(p.url);
         const dd = dday(p);
         const right = p.closed_on ? `<span class="period">마감</span>` : `<span class="dd">${ddayText(dd) || '진행 중'}</span>`;
         const inner = `<div class="lineTop"><span class="m">${esc(p.title || '')}</span>${right}</div><span class="period">${fmtDot(p.first_seen)} ~ ${p.closed_on ? fmtShortDot(p.last_seen) + ` · ${p.posted_days}일 게시` : '진행 중'}</span>`;
-        return url ? `<a class="li col" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${inner}</a>` : `<div class="li col">${inner}</div>`;
+        const main = url ? `<a class="li col" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${inner}</a>` : `<div class="li col">${inner}</div>`;
+        return `<div class="liRow">${main}${detailBtn(p)}</div>`;
       }).join('')}</div>` : '<p class="empty">최근 24개월 공고가 없어요.</p>'}</section>`;
       return h;
     }
@@ -766,7 +789,7 @@
     h += `<section class="card flush"><div class="tbl">
       <div class="tr th"><span></span><span>현재</span>${pad(cs.map((c, i) => `<span class="${i === 0 ? 'c-blue' : ''}">${esc(c.name)}</span>`))}</div>
       ${row('평균 연봉', base.avg_salary_won != null ? 100 : '-', c => { const v = ratio(c.metrics.avg_salary_won, base.avg_salary_won); return cell(v ?? '-', cmpCls(v)); })}
-      ${row('연봉(국민연금)', bx.avg_salary_won != null ? 100 : '-', c => { const v = ratio((c.external || {}).avg_salary_won, bx.avg_salary_won); return cell(v ?? '-', cmpCls(v)); })}
+      ${row('연봉(국민연금 추정)', bx.avg_salary_won != null ? 100 + (bx.ceiling_hit ? '<sup class="ceilMk">↓</sup>' : '') : '-', c => { const e = c.external || {}; const v = ratio(e.avg_salary_won, bx.avg_salary_won); return cell((v ?? '-') + (v != null && e.ceiling_hit ? '<sup class="ceilMk">↓</sup>' : ''), cmpCls(v)); })}
       ${row('직원 수', base.employees != null ? 100 : '-', c => { const v = ratio(c.metrics.employees, base.employees); return cell(v ?? '-'); })}
       ${row('평균 근속', base.avg_tenure_years != null ? 100 : '-', c => { const v = ratio(c.metrics.avg_tenure_years, base.avg_tenure_years); return cell(v ?? '-', cmpCls(v)); })}
       ${row('연 퇴사율', fmtPct(bx.turnover_pct), c => { const v = (c.external || {}).turnover_pct; return cell(fmtPct(v), v == null || bx.turnover_pct == null ? 'hi' : v < bx.turnover_pct ? 'up' : v > bx.turnover_pct ? 'down' : 'hi'); })}
@@ -776,7 +799,7 @@
       ${row(`통근 (${esc(L.home_region || '집')})`, fmtMin(base.commute_minutes), c => cell(fmtMin(c.metrics.commute_minutes)))}
       ${row('역량 일치', '-', c => { const s = c.metrics.skill_match; return cell(s ? `${s.mine}/${s.total}` : '-', s ? 'up' : 'hi'); })}
     </div></section>
-    <p class="note sec">연봉·직원 수·근속은 현재 회사를 100으로 놓은 값이에요. 출처: ${esc(base.source || 'DART 지표 없음')}</p>`;
+    <p class="note sec">연봉·직원 수·근속은 현재 회사를 100으로 놓은 값이에요. 출처: ${esc(base.source || 'DART 지표 없음')} · 국민연금 값은 ${bx.origin === 'auto' || cs.some(c => (c.external || {}).origin === 'auto') ? '자동 수집(추정)' : '직접 입력'}${bx.ceiling_hit || cs.some(c => (c.external || {}).ceiling_hit) ? '<br><span class="ceil">↓ 국민연금 상한에 걸려 실제보다 낮을 수 있음 · DART 값이 있으면 DART를 보세요</span>' : ''}</p>`;
     h += `<section class="card"><div class="secHd"><h2>내 기준 가중치</h2><span class="note">바꾸면 점수가 다시 계산돼요</span></div>
       ${AXES.map(a => `<label class="wt"><span class="lab"><span>${AXIS_LABEL[a]}</span><b data-wpct="${a}">${wPct(a)}%</b></span>
         <input type="range" min="0" max="50" step="1" value="${Number(weights()[a] || 0)}" data-act="weight" data-axis="${a}" aria-label="${AXIS_LABEL[a]} 가중치"></label>`).join('')}
@@ -845,6 +868,11 @@
         <div class="expBar">${m.experience.map(x => { const p = Math.round(x.count / tot * 100); return `<i data-w="${p}" title="${esc(x.bucket)} ${p}%">${p >= 12 ? esc(x.bucket) : ''}</i>`; }).join('')}</div>
         <div class="expList">${m.experience.map(x => `<span>${esc(x.bucket)} ${Math.round(x.count / tot * 100)}%</span>`).join('')}</div></section>`;
     }
+    if (m.education && m.education.length) {
+      const tot = m.education.reduce((s, x) => s + x.count, 0);
+      h += `<section class="card"><div class="secHd"><h2>요구 학력 분포</h2><span class="note">사람인 학력 항목 기준</span></div>
+        ${m.education.map(x => { const p = Math.round(x.count / tot * 100); return `<div class="hb"><span>${esc(x.bucket)}</span><div class="track"><i data-w="${p}"></i></div><b>${p}%</b></div>`; }).join('')}</section>`;
+    }
     return h;
   }
 
@@ -898,10 +926,15 @@
       const last = t ? `${t.key === kstDateKey() ? '오늘' : t.date} ${t.time} ${okWord[sa.result] || ''}` : (okWord[sa.result] || '-');
       const calls = sa.date_kst && sa.date_kst === today() && sa.calls_today != null ? `오늘 ${sa.calls_today} / ${sa.daily_limit || 500}회` : sa.calls_today != null ? `마지막 ${sa.calls_today}회 (${fmtShortDot(sa.date_kst)})` : '-';
       const dart = da.last_updated ? `회사별 주 1회 · ${fmtDot(da.last_updated)} 갱신` : (okWord[da.result] || '-');
+      const np = L.status.nps || {};
+      const npsText = np.result === 'key_pending' ? '키 확인 중 (발급 직후면 동기화 지연일 수 있어요)'
+        : np.result === 'error' ? '실패' : np.result === 'skipped_no_key' ? '키 없음 · 건너뜀'
+        : np.last_updated ? `회사별 주 1회 · ${fmtDot(np.last_updated)} 갱신` : np.result === 'ok' ? '회사별 주 1회' : '아직 안 함';
       h += `<section class="sec"><h2 class="secHd">수집 상태</h2><div class="list">
         <div class="srow"><span>마지막 수집</span><span class="${sa.result === 'ok' ? 'good' : sa.result === 'error' ? 'bad' : ''}">${esc(last)}</span></div>
         <div class="srow"><span>사람인 공고</span><span>${esc(calls)}</span></div>
         <div class="srow"><span>DART 회사 지표</span><span>${esc(dart)}</span></div>
+        <div class="srow"><span>국민연금 사업장</span><span class="${np.result === 'key_pending' || np.result === 'error' ? 'bad' : ''}">${esc(npsText)}${np.unmatched ? ` · <button class="textLink inl" data-act="npsPick">사업장 선택 ${np.unmatched}곳</button>` : ''}</span></div>
         <div class="srow"><span>뉴스</span><span>준비 중</span></div>
         <div class="srow"><span>화면 데이터</span><span>${L.generated_at ? esc(fmtTime(L.generated_at) ? fmtTime(L.generated_at).date + ' 생성' : '-') : '-'}</span></div>
       </div><button class="moreBtn" data-act="reload">지금 다시 불러오기</button></section>`;
@@ -919,7 +952,7 @@
   }
 
   /* ───────────── 5-2. 편집 화면 ───────────── */
-  const FORM_VIEWS = ['companyEdit', 'noteEdit', 'keywords', 'extEdit'];
+  const FORM_VIEWS = ['companyEdit', 'noteEdit', 'keywords', 'extEdit', 'detailEdit'];
   function isFormView() { return FORM_VIEWS.includes(top().name); }
   function fInput(label, field, value, o = {}) {
     return `<label class="f">${label}${o.hint ? ` <span class="note">${o.hint}</span>` : ''}<input data-efield="${field}" type="${o.type || 'text'}"${o.inputmode ? ` inputmode="${o.inputmode}"` : ''} value="${esc(value ?? '')}" placeholder="${esc(o.ph || '')}" maxlength="${o.max || 60}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`;
@@ -962,6 +995,7 @@
       ${E.current ? '' : fInput('잡플래닛 기업 주소', 'jobplanet_url', f.jobplanet_url, { type: 'url', ph: 'https://www.jobplanet.co.kr/companies/...', max: 300 })}
       ${E.current ? '' : fInput('크레딧잡 기업 주소', 'kreditjob_url', f.kreditjob_url, { type: 'url', ph: 'https://kreditjob.com/company/...', max: 300 })}
       ${fInput('DART 고유번호(8자리)', 'corp_code', f.corp_code, { inputmode: 'numeric', hint: '비우면 상장사는 이름으로 자동으로 찾아요', max: 8 })}
+      ${fInput('사업자등록번호', 'business_no', f.business_no, { inputmode: 'numeric', hint: '국민연금 사업장을 정확히 찾을 때 써요(10자리, - 없이 또는 포함)', ph: '000-00-00000', max: 12 })}
     </section>
     <section class="sec">${editStatus(E)}${saveBtn('saveCompany', E)}
       <span class="note">저장하면 데이터 저장소에 바로 기록돼요. 점수·목록 반영은 1~2분, 새 회사 공고는 다음 날 수집부터예요.</span>
@@ -985,7 +1019,7 @@
         commute: entry.commute_minutes ?? '', saramin_name: entry.saramin_name || '',
         aliases: (entry.aliases || []).join(', '), saramin_company_url: entry.saramin_company_url || '',
         jobplanet_url: entry.jobplanet_url || '', kreditjob_url: entry.kreditjob_url || '',
-        corp_code: entry.corp_code || '',
+        corp_code: entry.corp_code || '', business_no: entry.business_no || '',
       };
       S.edit.loading = false;
     } catch (e) {
@@ -1006,7 +1040,10 @@
     const corp = String(f.corp_code || '').trim();
     if (corp && !/^\d{8}$/.test(corp)) throw new Error('DART 고유번호는 숫자 8자리예요.');
     const aliases = String(f.aliases || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 10);
+    const bno = String(f.business_no || '').replace(/[-\s]/g, '');
+    if (bno && !/^(\d{6}|\d{10})$/.test(bno)) throw new Error('사업자등록번호는 숫자 10자리(또는 앞 6자리)예요.');
     return {
+      business_no: bno || null,
       name, listed: f.listed === '' ? null : f.listed === 'true',
       industry: String(f.industry || '').trim() || null, region: String(f.region || '').trim() || null,
       commute_minutes: commute ? Number(commute) : null,
@@ -1269,6 +1306,151 @@
     if (top().name === 'extEdit') render();
   }
 
+  // 국민연금 사업장 고르기 (수집기가 남긴 후보 중에서)
+  function viewNpsPick() {
+    const E = S.edit;
+    let h = backHeader('국민연금 사업장 선택');
+    if (!E || E.type !== 'nps') return h + '<div class="sec"><p class="empty">고를 내용이 없어요.</p></div>';
+    if (E.loading) return h + `<div class="sec">${E.error ? `<p class="msg err">${esc(E.error)}</p>` : '<p class="empty" role="status">불러오는 중이에요…</p>'}</div>`;
+    h += `<p class="hint sec">이름이 같은 회사나 지점이 여러 곳이면 자동으로 고르지 않아요. 주소·사업자번호 앞 6자리를 보고 맞는 곳을 골라 주세요. 다음 수집(매일 07:00)부터 그 사업장 값을 받아요.</p>`;
+    const keys = E.key ? [E.key] : Object.keys(E.cands).filter(k => KEY_RE.test(k));
+    if (!keys.length) return h + '<div class="sec"><p class="empty">고를 후보가 없어요. 모든 회사의 사업장을 찾았거나 아직 수집 전이에요.</p></div>';
+    const curKey = (S.latest && S.latest.current && S.latest.current.key) || 'current';
+    keys.forEach(k => {
+      const c = companyByKey(k);
+      const name = k === curKey ? '현재 회사' : c ? c.name : k;
+      const info = E.cands[k] || {};
+      const list = Array.isArray(info.candidates) ? info.candidates : [];
+      const pick = E.picks[k];
+      const stWord = { ambiguous: '후보가 여러 곳', none: '이름으로 못 찾음', matched: '선택됨', auto: '자동으로 찾음' }[info.status] || '';
+      h += `<section class="card flush"><div class="secHd pad"><h2>${esc(name)}</h2><span class="note">${esc(stWord)}${info.checked_at ? ` · ${esc(fmtDot(info.checked_at))} 확인` : ''}</span></div>
+        ${pick ? `<p class="pad note">지금 선택: <b>${esc(pick.wkpl_nm || '-')}</b>${pick.addr ? ` · ${esc(pick.addr)}` : ''} <button class="miniBtn" data-act="npsChoose" data-key="${esc(k)}" data-i="" ${E.saving ? 'disabled' : ''}>선택 해제</button></p>` : ''}
+        ${list.length ? `<div class="list">${list.map((o, i) => {
+          const on = pick && pick.wkpl_nm === o.wkpl_nm && (pick.bzowr_rgst_no || '') === (o.bzowr_rgst_no || '') && (pick.addr || '') === (o.addr || '');
+          return `<div class="li npsC"><div class="col"><span class="m">${esc(o.wkpl_nm || '-')}${o.active === false ? ' <span class="badge gray">탈퇴</span>' : ''}</span>
+            <span class="period">${esc(o.addr || '주소 없음')} · 사업자 ${esc(o.bzowr_rgst_no || '-')}…${o.data_crt_ym ? ` · ${esc(fmtYm(o.data_crt_ym))} 자료` : ''}</span></div>
+            <button class="miniBtn${on ? ' on' : ''}" data-act="npsChoose" data-key="${esc(k)}" data-i="${i}" ${E.saving || on ? 'disabled' : ''}>${on ? '선택됨' : '이 사업장으로'}</button></div>`;
+        }).join('')}</div>` : `<p class="pad empty">후보가 없어요. 회사 정보에 사업자등록번호를 넣으면 그 번호로 찾아요.</p>
+          ${k === curKey ? '' : `<div class="pad"><button class="btnLine" data-act="editCompany" data-key="${esc(k)}">회사 정보 편집</button></div>`}`}</section>`;
+    });
+    if (E.error) h += `<div class="sec"><p class="msg err" role="alert">${esc(E.error)}</p></div>`;
+    return h;
+  }
+  async function openNpsPick(key) {
+    if (key && !KEY_RE.test(key)) return;
+    push({ name: 'npsPick', key });
+    S.edit = { type: 'nps', key, loading: true, cands: {}, picks: {}, error: null };
+    render();
+    try {
+      const [cands, wl] = await Promise.all([Data.npsCandidates().catch(e => { if (/404|찾지/.test(e.message)) return null; throw e; }), Data.config('watchlist.json')]);
+      S.edit.cands = cands && typeof cands === 'object' && !Array.isArray(cands) ? cands : {};
+      const all = [(wl && wl.current_company) || {}].concat((wl && wl.companies) || []);
+      all.forEach(c => { if (c && KEY_RE.test(c.key || '') && c.nps && typeof c.nps === 'object') S.edit.picks[c.key] = c.nps; });
+      if (!key) Object.keys(S.edit.cands).forEach(k => { const st = (S.edit.cands[k] || {}).status; if (st !== 'ambiguous' && st !== 'none') delete S.edit.cands[k]; });
+      S.edit.loading = false;
+    } catch (e) { S.edit.error = e.message; }
+    if (top().name === 'npsPick') render();
+  }
+  async function chooseNps(key, i) {
+    const E = S.edit;
+    if (!E || E.type !== 'nps' || E.saving || !KEY_RE.test(key || '')) return;
+    const list = ((E.cands[key] || {}).candidates) || [];
+    const o = i == null ? null : list[i];
+    if (i != null && !o) return;
+    const pick = o ? { wkpl_nm: String(o.wkpl_nm || '').slice(0, 100), bzowr_rgst_no: String(o.bzowr_rgst_no || '').replace(/\D/g, '').slice(0, 10) || null, addr: String(o.addr || '').slice(0, 200) || null } : null;
+    E.saving = true; E.error = null; render();
+    try {
+      await saveJSON('config/watchlist.json', wl => {
+        wl = wl && typeof wl === 'object' ? wl : {};
+        const cur = wl.current_company && wl.current_company.key === key ? wl.current_company : null;
+        const entry = cur || (Array.isArray(wl.companies) ? wl.companies.find(c => c.key === key) : null);
+        if (!entry) throw new Error('관심회사 목록에서 이 회사를 찾지 못했어요.');
+        entry.nps = pick;
+        return wl;
+      }, '화면에서 편집: 국민연금 사업장 선택');
+      if (pick) E.picks[key] = pick; else delete E.picks[key];
+      toast(pick ? '사업장을 골랐어요. 다음 수집부터 반영돼요.' : '선택을 해제했어요.');
+    } catch (e) { E.error = e.message; }
+    E.saving = false;
+    if (top().name === 'npsPick') render();
+  }
+
+  // 공고 자격요건 직접 붙여넣기 (사람인 API는 본문을 주지 않음, 페이지 자동 수집은 하지 않음)
+  function findPosting(id) {
+    const L = S.latest;
+    const pool = L && L.postings ? (L.postings.open || []).concat(L.postings.closed || []) : [];
+    let p = pool.find(x => String(x.id) === id);
+    if (!p) S.details.forEach(st => { if (!p && st.summary) p = (st.summary.postings || []).find(x => String(x.id) === id); });
+    return p || null;
+  }
+  function viewDetailEdit() {
+    const E = S.edit;
+    let h = backHeader('공고 자격요건');
+    if (!E || E.type !== 'detail') return h + '<div class="sec"><p class="empty">편집할 내용이 없어요.</p></div>';
+    if (E.loading) return h + `<div class="sec">${E.error ? `<p class="msg err">${esc(E.error)}</p>` : '<p class="empty" role="status">불러오는 중이에요…</p>'}</div>`;
+    const f = E.fields, p = E.posting || {};
+    const url = safeUrl(p.url);
+    h += `<section class="card"><span class="note">${esc(p.company_name || '')}</span><h2>${esc(p.title || '공고 ' + E.id)}</h2>
+      ${url ? `<a class="textLink" href="${esc(url)}" target="_blank" rel="noopener noreferrer">사람인에서 공고 열기 ↗</a>` : ''}
+      <p class="hint">공고의 자격요건·우대사항을 복사해 붙여 넣으세요. 여기 적은 글과 태그가 "자주 요구하는 역량" 집계에 더해져요.</p>
+      ${fArea('자격요건', 'requirements', f.requirements, { rows: 6, max: 4000 })}
+      ${fArea('우대사항', 'preferred', f.preferred, { rows: 4, max: 4000 })}
+      ${fInput('역량 태그', 'skills', f.skills, { hint: '쉼표로 구분. 글에서 못 찾는 역량을 직접 적어요', ph: '예: 역량A, 역량B', max: 300 })}
+    </section><section class="sec">${editStatus(E)}${saveBtn('saveDetail', E)}
+      <span class="note">분석 반영은 1~2분 뒤예요.</span>
+      ${E.exists ? `<button class="btnDanger" data-act="delDetail" ${E.saving ? 'disabled' : ''}>이 공고 자격요건 지우기</button>` : ''}</section>`;
+    return h;
+  }
+  async function openDetailEdit(id) {
+    id = String(id || '');
+    if (!KEY_RE.test(id)) return;
+    push({ name: 'detailEdit', id });
+    S.edit = { type: 'detail', id, posting: findPosting(id), loading: true, fields: null, exists: false, error: null };
+    render();
+    try {
+      const doc = await Data.postingDetails().catch(e => { if (/404|찾지/.test(e.message)) return null; throw e; });
+      const row = doc && doc.postings && doc.postings[id];
+      S.edit.exists = !!row;
+      S.edit.fields = { requirements: (row && row.requirements) || '', preferred: (row && row.preferred) || '', skills: ((row && row.skills) || []).join(', ') };
+      S.edit.loading = false;
+    } catch (e) { S.edit.error = e.message; }
+    if (top().name === 'detailEdit') render();
+  }
+  function markDetail(id, on) {
+    S.detailIds = S.detailIds || new Set();
+    if (on) S.detailIds.add(id); else S.detailIds.delete(id);
+    const set = p => { if (p && String(p.id) === id) p.has_detail = on; };
+    const L = S.latest;
+    if (L && L.postings) (L.postings.open || []).concat(L.postings.closed || []).forEach(set);
+    S.details.forEach(st => { if (st.summary) (st.summary.postings || []).forEach(set); });
+  }
+  async function saveDetail(remove) {
+    const E = S.edit;
+    if (!E || E.type !== 'detail' || E.saving) return;
+    const f = E.fields || {};
+    const requirements = String(f.requirements || '').trim().slice(0, 4000);
+    const preferred = String(f.preferred || '').trim().slice(0, 4000);
+    const skills = String(f.skills || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 20).map(x => x.slice(0, 40));
+    if (!remove && !requirements && !preferred && !skills.length) { E.error = '자격요건·우대사항·태그 중 하나는 적어 주세요.'; render(); return; }
+    if (remove && !window.confirm('이 공고의 자격요건 기록을 지울까요?')) return;
+    const p = E.posting || {};
+    E.saving = true; E.error = null; render();
+    try {
+      await saveJSON('data/notes/postings_detail.json', doc => {
+        doc = doc && typeof doc === 'object' && !Array.isArray(doc) ? doc : {};
+        doc.postings = doc.postings && typeof doc.postings === 'object' && !Array.isArray(doc.postings) ? doc.postings : {};
+        if (remove) delete doc.postings[E.id];
+        else doc.postings[E.id] = { requirements, preferred, skills, saved_at: kstDateKey(), title: p.title || null, company_name: p.company_name || null };
+        return doc;
+      }, remove ? '화면에서 편집: 공고 자격요건 지우기' : '화면에서 편집: 공고 자격요건');
+    } catch (e) { E.saving = false; E.error = e.message; render(); return; }
+    markDetail(E.id, !remove);
+    S.edit = null;
+    scheduleRefresh();
+    history.back();
+    toast(remove ? '자격요건을 지웠어요.' : '자격요건을 저장했어요. 분석 반영은 1~2분 뒤예요.');
+  }
+
   // 면접 노트
   function viewNoteEdit() {
     const E = S.edit;
@@ -1481,6 +1663,8 @@
       case 'noteEdit': body = viewNoteEdit(); break;
       case 'keywords': body = viewKeywords(); break;
       case 'extEdit': body = viewExtEdit(); break;
+      case 'npsPick': body = viewNpsPick(); break;
+      case 'detailEdit': body = viewDetailEdit(); break;
       default: body = viewHome(); tab = 'home';
     }
     app.innerHTML = `<main class="screen${tab ? '' : ' noTab'}">${body}</main>${tab ? tabbar(tab) : ''}`;
@@ -1608,6 +1792,11 @@
       case 'editExt': openExtEdit({ key: el.dataset.key || null, current: el.dataset.current === '1' }); break;
       case 'saveExt': saveExt(); break;
       case 'delExt': delExt(el.dataset.asof); break;
+      case 'npsPick': openNpsPick(el.dataset.key || null); break;
+      case 'npsChoose': chooseNps(el.dataset.key, el.dataset.i === '' ? null : Number(el.dataset.i)); break;
+      case 'detailEdit': openDetailEdit(el.dataset.id); break;
+      case 'saveDetail': saveDetail(false); break;
+      case 'delDetail': saveDetail(true); break;
       case 'editKeywords': openKeywords(); break;
       case 'kwAdd': kwAdd(el.dataset.list); break;
       case 'kwDel': if (S.edit && S.edit.fields) { S.edit.fields[el.dataset.list].splice(Number(el.dataset.i), 1); render(); } break;

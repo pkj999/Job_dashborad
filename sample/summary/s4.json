@@ -8,6 +8,7 @@
   "hires_12m": 30,
   "leaves_12m": 34,
   "net_12m": -4,
+  "origin": "manual",
   "source": "국민연금",
   "turnover_pct": 24.3
  },
@@ -138,6 +139,7 @@
  },
  "index_basis": {
   "salary": "external",
+  "salary_ceiling": false,
   "size": "external",
   "turnover": "external"
  },
@@ -172,6 +174,8 @@
  "new_postings": 1,
  "news": [],
  "next_expected": null,
+ "nps_history": [],
+ "nps_match": null,
  "open_postings": 1,
  "postings": [
   {
@@ -179,10 +183,12 @@
    "company_key": "s4",
    "company_name": "샘플회사D",
    "d_day": 29,
+   "education": "학력무관",
    "experience": "경력 1년↑",
    "experience_bucket": "1~3년",
    "expires_on": "2027-01-05",
    "first_seen": "2026-12-07",
+   "has_detail": false,
    "id": "100014",
    "job_type": "정규직",
    "keyword_match": 1,
@@ -211,17 +217,17 @@
   {
    "count": 1,
    "mine": false,
-   "name": "샘플역량6"
-  },
-  {
-   "count": 1,
-   "mine": false,
    "name": "샘플역량10"
   },
   {
    "count": 1,
    "mine": false,
    "name": "샘플역량7"
+  },
+  {
+   "count": 1,
+   "mine": false,
+   "name": "샘플역량6"
   }
  ],
  "tier": 2

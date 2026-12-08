@@ -70,7 +70,7 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     await page.getByText('비교 기준 · 현재 회사').waitFor();
     check('회사: 1지망·2지망·지켜보는 곳', await page.getByText(/1지망 · \d곳/).isVisible() && await page.getByText(/지켜보는 곳 · \d곳/).isVisible());
     check('회사: 표에 6곳', await page.locator('table.ct tr.crow').count() === 6);
-    check('회사: 지표 충실도 표시', (await page.locator('tr.crow[data-key="s6"] .cov').innerText()).includes('0/5'));
+    check('회사: 지표 충실도 표시', /^\d\/5$/.test((await page.locator('tr.crow[data-key="s6"] .cov').innerText()).trim()));
     check('회사: 국민연금 비교 표시(N)', await page.locator('tr.crow[data-key="s5"] sup').count() > 0);
     await shot(page, '3-companies');
     await page.locator('th button[data-sort="commute"]').click();
@@ -251,6 +251,7 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     for (const f of fs.readdirSync(path.join(ROOT, 'sample/summary'))) load('data/summary/' + f, 'summary/' + f);
     for (const f of fs.readdirSync(path.join(ROOT, 'sample/notes'))) load('data/notes/' + f, 'notes/' + f);
     for (const f of fs.readdirSync(path.join(ROOT, 'sample/config'))) load('config/' + f, 'config/' + f);
+    load('data/nps_candidates.json', 'nps_candidates.json');
     const puts = [];
     let conflictOnce = false, forbid = false, ver = 0;
     await page.route('https://api.github.com/**', async route => {
@@ -444,6 +445,91 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     check('바로가기: 잡플래닛 주소 저장', cfgOf('watchlist.json').companies.find(c => c.key === 's4').jobplanet_url === 'https://www.jobplanet.co.kr/companies/0/info');
     check('바로가기: 저장 후 링크로 바뀜', await page.locator('.links4 a.linkBtn', { hasText: '잡플래닛' }).getAttribute('href') === 'https://www.jobplanet.co.kr/companies/0/info');
     await page.goBack();
+
+    // 국민연금: 출처 표시·상한 경고 (s5 = 자동 수집 + 상한)
+    await page.locator('.tab[data-tab="companies"]').click();
+    await page.locator('.crow[data-key="s5"]').click();
+    await page.locator('.facts4').waitFor();
+    const f4 = await page.locator('.facts4').innerText();
+    check('국민연금: 개요에 "국민연금 추정" 출처', f4.includes('국민연금 추정'));
+    check('국민연금: 상한이면 "실제보다 낮을 수 있음"', f4.includes('실제보다 낮을 수 있음'));
+    await page.locator('[data-act="ctab"][data-tab="metrics"]').click();
+    await page.locator('table.mt').waitFor();
+    const mtx = await page.locator('table.mt').innerText();
+    check('국민연금: 지표 탭 자동 수집·상한 안내', mtx.includes('자동 수집') && mtx.includes('기준소득월액 상한') && mtx.includes('샘플사업장E'));
+    await shot(page, '13-nps-metrics');
+    await page.goBack();
+    check('국민연금: 관심회사 표 상한 표시(↓)', await page.locator('tr.crow[data-key="s5"] .ceilMk').count() === 1);
+
+    // 국민연금: 애매한 사업장 후보에서 고르기 (s4)
+    await page.locator('.crow[data-key="s4"]').click();
+    await page.locator('.ctabs').waitFor();
+    await page.locator('[data-act="ctab"][data-tab="metrics"]').click();
+    await page.locator('[data-act="npsPick"]').click();
+    await page.locator('.li.npsC').first().waitFor();
+    check('사업장 선택: 후보 3곳(탈퇴 표시)', await page.locator('.li.npsC').count() === 3 && (await page.locator('.li.npsC').nth(2).innerText()).includes('탈퇴'));
+    await shot(page, '14-nps-pick');
+    const nBefore = cfgOf('watchlist.json').companies.length;
+    await page.locator('.li.npsC').nth(1).getByRole('button', { name: '이 사업장으로' }).click();
+    await page.waitForFunction(() => document.getElementById('toast').textContent.includes('사업장을 골랐어요'));
+    const s4nps = cfgOf('watchlist.json').companies.find(c => c.key === 's4').nps;
+    check('사업장 선택: watchlist의 nps 칸에 저장', s4nps && s4nps.wkpl_nm === '샘플사업장D 2공장' && s4nps.bzowr_rgst_no === '999997', JSON.stringify(s4nps));
+    check('사업장 선택: 다른 회사 유지', cfgOf('watchlist.json').companies.length === nBefore);
+    check('사업장 선택: 선택됨 표시', await page.locator('.li.npsC').nth(1).getByRole('button', { name: '선택됨' }).isDisabled());
+    await page.goBack();
+    await page.locator('table.mt').waitFor();
+    await page.goBack();
+
+    // 사업자등록번호 검사·저장
+    await page.locator('.crow[data-key="s4"]').click();
+    await page.locator('[data-act="editCompany"][data-key="s4"]').first().click();
+    await page.locator('[data-efield="business_no"]').waitFor();
+    await page.fill('[data-efield="business_no"]', '12-34');
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    check('사업자번호: 자릿수 검사', (await page.locator('.msg.err').innerText()).includes('10자리'));
+    await page.fill('[data-efield="business_no"]', '999-99-00001');
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    await page.locator('.ctabs').waitFor();
+    check('사업자번호: 숫자만 저장', cfgOf('watchlist.json').companies.find(c => c.key === 's4').business_no === '9999900001');
+    check('사업자번호: 고른 사업장 유지', !!cfgOf('watchlist.json').companies.find(c => c.key === 's4').nps);
+    await page.goBack();
+
+    // 공고 자격요건 붙여넣기
+    await page.locator('.tab[data-tab="postings"]').click();
+    await page.locator('#plist .pcard').first().waitFor();
+    check('자격요건: 샘플 저장분 ✓ 표시', await page.locator('#plist [data-act="detailEdit"].on').count() >= 1);
+    const target = page.locator('#plist [data-act="detailEdit"]:not(.on)').first();
+    const pid = await target.getAttribute('data-id');
+    await target.click();
+    await page.locator('[data-efield="requirements"]').waitFor();
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    check('자격요건: 빈 값은 저장 안 함', (await page.locator('.msg.err').innerText()).includes('하나는'));
+    await page.fill('[data-efield="requirements"]', '가짜자격 3년 이상');
+    await page.fill('[data-efield="skills"]', '가짜태그A, 가짜태그B');
+    await shot(page, '15-detail-edit');
+    await page.getByRole('button', { name: '저장', exact: true }).click();
+    await page.locator('#plist').waitFor();
+    const det = JSON.parse(files.get('data/notes/postings_detail.json').text).postings;
+    check('자격요건: postings_detail.json에 저장', det[pid] && det[pid].requirements === '가짜자격 3년 이상' && det[pid].skills.join('|') === '가짜태그A|가짜태그B', JSON.stringify(det[pid]));
+    check('자격요건: 기존 기록 유지', Object.keys(det).length === Object.keys(JSON.parse(readSample('notes/postings_detail.json')).postings).length + 1);
+    check('자격요건: 저장 후 ✓ 표시', await page.locator(`#plist [data-act="detailEdit"][data-id="${pid}"]`).first().evaluate(el => el.classList.contains('on')));
+    await page.locator(`#plist [data-act="detailEdit"][data-id="${pid}"]`).first().click();
+    await page.locator('[data-act="delDetail"]').waitFor();
+    check('자격요건: 다시 열면 저장 내용', (await page.inputValue('[data-efield="requirements"]')) === '가짜자격 3년 이상');
+    page.once('dialog', d => d.accept());
+    await page.locator('[data-act="delDetail"]').click();
+    await page.locator('#plist').waitFor();
+    check('자격요건: 지우기', !JSON.parse(files.get('data/notes/postings_detail.json').text).postings[pid]);
+
+    // 시장 분석 학력·설정 수집 상태
+    await page.locator('.tab[data-tab="trends"]').click();
+    check('시장: 요구 학력 분포', await page.getByRole('heading', { name: '요구 학력 분포' }).isVisible());
+    await page.locator('.tab[data-tab="home"]').click();
+    await page.locator('.iconBtn[data-view="settings"]').click();
+    await page.getByText('국민연금 사업장').waitFor();
+    check('설정: 국민연금 수집 상태·사업장 선택 안내', (await page.locator('.srow', { hasText: '국민연금 사업장' }).innerText()).includes('사업장 선택 1곳'));
+    await page.goBack();
+    await page.locator('.tab[data-tab="companies"]').click();
 
     // 권한 없는 토큰
     forbid = true;

@@ -109,6 +109,7 @@
  },
  "index_basis": {
   "salary": "DART",
+  "salary_ceiling": false,
   "size": "DART",
   "turnover": null
  },
@@ -147,6 +148,8 @@
   "month": "2027-08",
   "part": "초"
  },
+ "nps_history": [],
+ "nps_match": null,
  "open_postings": 1,
  "postings": [
   {
@@ -154,17 +157,20 @@
    "company_key": "s3",
    "company_name": "샘플회사C",
    "d_day": 4,
+   "education": "대학교졸업(4년) 이상",
    "experience": "경력 1년↑",
    "experience_bucket": "1~3년",
    "expires_on": "2026-12-11",
    "first_seen": "2026-11-17",
+   "has_detail": true,
    "id": "100013",
    "job_type": "정규직",
-   "keyword_match": 1,
+   "keyword_match": 2,
    "last_seen": "2026-12-07",
    "location": "샘플시도A &gt; 샘플구2",
    "matched": [
-    "샘플키워드1"
+    "샘플키워드1",
+    "샘플역량2"
    ],
    "posted_days": 21,
    "salary": null,
@@ -172,7 +178,9 @@
     "샘플역량12",
     "샘플역량6",
     "샘플역량7",
-    "샘플역량11"
+    "샘플역량11",
+    "샘플역량9",
+    "샘플역량2"
    ],
    "title": "샘플직무다 경력 채용 (샘플키워드1)",
    "url": null
@@ -182,10 +190,12 @@
    "company_key": "s3",
    "company_name": "샘플회사C",
    "d_day": null,
+   "education": "대학교졸업(4년) 이상",
    "experience": "경력 1년↑",
    "experience_bucket": "1~3년",
    "expires_on": "2026-06-13",
    "first_seen": "2026-05-20",
+   "has_detail": false,
    "id": "100012",
    "job_type": "정규직",
    "keyword_match": 1,
@@ -210,10 +220,12 @@
    "company_key": "s3",
    "company_name": "샘플회사C",
    "d_day": null,
+   "education": "석사졸업 이상",
    "experience": "경력 5년↑",
    "experience_bucket": "5~10년",
    "expires_on": "2025-07-09",
    "first_seen": "2025-06-15",
+   "has_detail": false,
    "id": "100011",
    "job_type": "정규직",
    "keyword_match": 2,
@@ -253,12 +265,17 @@
   {
    "count": 2,
    "mine": false,
+   "name": "샘플역량11"
+  },
+  {
+   "count": 2,
+   "mine": false,
    "name": "샘플역량8"
   },
   {
    "count": 2,
    "mine": false,
-   "name": "샘플역량11"
+   "name": "샘플역량9"
   },
   {
    "count": 1,
@@ -269,11 +286,6 @@
    "count": 1,
    "mine": false,
    "name": "샘플역량10"
-  },
-  {
-   "count": 1,
-   "mine": false,
-   "name": "샘플역량9"
   },
   {
    "count": 1,

@@ -395,3 +395,20 @@ table.dt td:last-child { text-align: right; }
 table.mt.trend td.mine { color: var(--green-ink); font-weight: 700; }
 p.pad, .empty.pad { margin: 0; padding: 8px 16px 12px; border: 0; }
 table.mt td.c-green b { color: var(--green); } table.mt td.c-red b { color: var(--red); }
+
+/* 국민연금 상한 표시 · 자격요건 버튼 · 사업장 선택 */
+.ceil { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 700; color: var(--orange); line-height: 1.3; }
+td .ceil { font-size: 10px; }
+.ceilMk { color: var(--orange); font-weight: 800; margin-left: 1px; }
+td.ceilRow { font-size: 11.5px; color: var(--orange); background: #FFF7ED; line-height: 1.45; }
+table.mt tr.sep td .miniBtn + .miniBtn { margin-right: 6px; }
+.pwrap .pacts { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.pwrap .pacts:empty { display: none; }
+.pwrap .ext.det { color: var(--sub); background: none; border: 0; font-weight: 600; }
+.pwrap .ext.det.on { color: var(--green); }
+.liRow { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding-right: 10px; }
+.liRow .li { border-bottom: 0; flex: 1; min-width: 0; }
+.miniBtn.det.on, .miniBtn.on { color: var(--green); border-color: currentColor; }
+.li.npsC { align-items: center; }
+.li.npsC .col { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.textLink.inl { min-height: 0; display: inline; font-size: inherit; }
