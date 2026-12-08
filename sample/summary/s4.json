@@ -187,7 +187,7 @@
    "job_type": "정규직",
    "keyword_match": 1,
    "last_seen": "2026-12-07",
-   "location": "샘플지역",
+   "location": "샘플시도A &gt; 샘플구1",
    "matched": [
     "샘플키워드2"
    ],
@@ -211,17 +211,17 @@
   {
    "count": 1,
    "mine": false,
+   "name": "샘플역량6"
+  },
+  {
+   "count": 1,
+   "mine": false,
    "name": "샘플역량10"
   },
   {
    "count": 1,
    "mine": false,
    "name": "샘플역량7"
-  },
-  {
-   "count": 1,
-   "mine": false,
-   "name": "샘플역량6"
   }
  ],
  "tier": 2

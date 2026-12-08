@@ -392,3 +392,6 @@ table.dt td:last-child { text-align: right; }
 .pad { padding: 12px 16px 8px; }
 .plist .pwrap { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
 .plist .pwrap:last-child { border-bottom: 0; }
+table.mt.trend td.mine { color: var(--green-ink); font-weight: 700; }
+p.pad, .empty.pad { margin: 0; padding: 8px 16px 12px; border: 0; }
+table.mt td.c-green b { color: var(--green); } table.mt td.c-red b { color: var(--red); }

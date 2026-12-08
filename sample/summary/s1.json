@@ -182,7 +182,7 @@
    "job_type": "정규직",
    "keyword_match": 4,
    "last_seen": "2026-09-29",
-   "location": "샘플지역",
+   "location": "샘플시도D &gt; 샘플구5",
    "matched": [
     "샘플키워드1",
     "샘플역량1",
@@ -213,7 +213,7 @@
    "job_type": "정규직",
    "keyword_match": 4,
    "last_seen": "2026-03-30",
-   "location": "샘플지역",
+   "location": "샘플시도C &gt; 샘플구4",
    "matched": [
     "샘플키워드1",
     "샘플역량1",
@@ -244,7 +244,7 @@
    "job_type": "정규직",
    "keyword_match": 5,
    "last_seen": "2025-10-04",
-   "location": "샘플지역",
+   "location": "샘플시도A &gt; 샘플구2",
    "matched": [
     "샘플키워드1",
     "샘플역량1",
@@ -276,7 +276,7 @@
    "job_type": "정규직",
    "keyword_match": 4,
    "last_seen": "2025-03-27",
-   "location": "샘플지역",
+   "location": "샘플시도B &gt; 샘플구3",
    "matched": [
     "샘플키워드1",
     "샘플역량1",

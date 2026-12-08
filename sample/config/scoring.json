@@ -1,4 +1,5 @@
 {
+ "home_region": "샘플시도A",
  "weights": {
   "commute": 10,
   "fit": 20,

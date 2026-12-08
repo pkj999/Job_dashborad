@@ -119,9 +119,12 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     await page.locator('.tab[data-tab="trends"]').click();
     await page.getByRole('heading', { name: '시장 분석' }).waitFor();
     check('분석: 1년 = 12칸', await page.locator('.cols .col').count() === 12);
+    check('분석: 요구 역량 증감 표', (await page.locator('table.trend').innerText()).includes('늘어난 역량') && await page.locator('table.trend tbody tr:not(.sep)').count() > 0);
+    check('분석: 지역 분포(집 지역 표시)', await page.getByText('샘플시도A · 집').isVisible());
     await shot(page, '6-trends');
     await page.getByRole('button', { name: '3개월' }).click();
     check('분석: 3개월 = 3칸', await page.locator('.cols .col').count() === 3);
+    check('분석: 지역 분포도 기간 따라 바뀜', (await page.locator('.hb .mine', { hasText: '집' }).count()) === 1);
     await page.getByRole('button', { name: '1년' }).click();
 
     await page.locator('.tab[data-tab="home"]').click();
