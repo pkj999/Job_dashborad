@@ -138,7 +138,7 @@
   }
 
   // 화면에서 고칠 수 있는 파일만 허용(수집 스크립트·워크플로 등은 앱이 절대 쓰지 않음)
-  const WRITABLE = [/^config\/(watchlist|keywords|scoring)\.json$/, /^data\/notes\/[A-Za-z0-9_-]{1,64}\.json$/];
+  const WRITABLE = [/^config\/(watchlist|keywords|scoring|external_metrics)\.json$/, /^data\/notes\/[A-Za-z0-9_-]{1,64}\.json$/];
   function utf8ToBase64(str) {
     const bytes = new TextEncoder().encode(str);
     let bin = '';
@@ -199,7 +199,7 @@
       return (await ghGetJSON(S.conn, `data/summary/${key}.json`)).data;
     },
     async config(name) {
-      if (!/^(watchlist|keywords|scoring)\.json$/.test(name)) return null;
+      if (!/^(watchlist|keywords|scoring|external_metrics)\.json$/.test(name)) return null;
       if (S.mode === 'sample') return getLocalJSON(`sample/config/${name}`);
       return (await ghGetJSON(S.conn, `config/${name}`)).data;
     },
@@ -497,9 +497,11 @@
     if (!L) return h + `<div class="sec">${loadingBlock()}</div>`;
     const cur = L.current || {}, base = cur.metrics || {};
     const hasBase = base.avg_salary_won != null || base.employees != null;
-    h += `<section class="card dashed base"><div class="top"><span class="lbl">비교 기준 · 현재 회사</span><button class="miniBtn" data-act="editCompany" data-current="1">수정</button></div>
+    const cx = (S.latest.current || {}).external;
+    h += `<section class="card dashed base"><div class="top"><span class="lbl">비교 기준 · 현재 회사</span><span class="btns"><button class="miniBtn" data-act="editExt" data-current="1">외부 지표</button><button class="miniBtn" data-act="editCompany" data-current="1">수정</button></span></div>
       <div class="top"><span class="nm">${esc(cur.name || '현재 회사')}</span><span class="note">평균연봉 100 · 직원 100 기준</span></div>
-      <span class="note">${hasBase ? `아래 수치는 현재 회사를 100으로 놓고 비교한 값이에요. 출처: ${esc(base.source || '-')}` : 'DART 지표가 들어오면 비교 수치가 채워져요.'}</span></section>`;
+      <span class="note">${hasBase ? `아래 수치는 현재 회사를 100으로 놓고 비교한 값이에요. 출처: ${esc(base.source || '-')}` : 'DART 지표가 들어오면 비교 수치가 채워져요.'}</span>
+      <span class="note">${cx ? `외부 지표(${esc(cx.source || '국민연금')} ${esc(fmtYm(cx.as_of))}): 연봉 ${fmtWon(cx.avg_salary_won)} · 퇴사율 ${fmtPct(cx.turnover_pct)}` : '외부 지표(국민연금 기준)를 넣어 두면 비상장사와도 비교할 수 있어요.'}</span></section>`;
     const groups = [[1, '1지망'], [2, '2지망']];
     for (const [tier, label] of groups) {
       const list = companies().filter(c => c.tier === tier);
@@ -541,6 +543,7 @@
         <div class="mcard"><span class="k">평균 근속</span><span class="v">${m.avg_tenure_years == null ? '-' : m.avg_tenure_years + '년'}</span><span class="d${good(tenD)}">${tenD == null ? '현재 회사와 비교 불가' : tenD === 0 ? '현재 회사와 같음' : `현재 회사보다 ${Math.abs(Math.round(tenD * 10) / 10)}년 ${tenD > 0 ? '김' : '짧음'}`}</span></div>
         <div class="mcard"><span class="k">매출 성장</span><span class="v">${fmtPct(m.revenue_growth_pct, true)}</span><span class="d">전년 대비${base.revenue_growth_pct != null ? ` · 현재 회사 ${fmtPct(base.revenue_growth_pct, true)}` : ''}</span></div>
       </div></section>`;
+    h += extSection(key, d.external || (c && c.external), (L.current || {}).external);
     if (!st.summary) {
       h += `<div class="sec"><p class="empty" role="status">${st.error ? esc(st.error) : '공고 이력과 노트를 불러오는 중이에요…'}</p>${st.error ? `<button class="moreBtn" data-act="retryCompany" data-key="${esc(key)}">다시 시도</button>` : ''}</div>`;
       return h;
@@ -590,10 +593,17 @@
     const sUrl = safeUrl(d.saramin_company_url, ['saramin.co.kr']);
     const corp = /^\d{8}$/.test(d.dart_corp_code || '') ? d.dart_corp_code : null;
     const dUrl = corp ? `https://dart.fss.or.kr/dsab007/main.do?option=corp&textCrpCik=${corp}` : null;
-    h += `<section class="links2">
-      ${sUrl ? `<a class="btnDark" href="${esc(sUrl)}" target="_blank" rel="noopener noreferrer">사람인 기업정보</a>` : '<span class="btnDark" aria-disabled="true">사람인 주소 없음</span>'}
-      ${dUrl ? `<a class="btnLine" href="${esc(dUrl)}" target="_blank" rel="noopener noreferrer">DART 공시</a>` : '<span class="btnLine" aria-disabled="true">DART 대상 아님</span>'}
-    </section>`;
+    const jUrl = safeUrl(d.jobplanet_url, ['jobplanet.co.kr']);
+    const kUrl = safeUrl(d.kreditjob_url, ['kreditjob.com']);
+    const ext = (url, label, sub) => url
+      ? `<a class="linkBtn" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><b>${label}</b><span>${sub}</span></a>`
+      : `<button class="linkBtn off" data-act="editCompany" data-key="${esc(key)}"><b>${label}</b><span>주소 등록</span></button>`;
+    h += `<section class="sec"><h2 class="secHd">바로가기</h2><div class="links4">
+      ${ext(sUrl, '사람인', '기업정보·공고')}
+      ${dUrl ? `<a class="linkBtn" href="${esc(dUrl)}" target="_blank" rel="noopener noreferrer"><b>DART</b><span>공시</span></a>` : '<span class="linkBtn off" aria-disabled="true"><b>DART</b><span>대상 아님</span></span>'}
+      ${ext(jUrl, '잡플래닛', '리뷰·평점')}
+      ${ext(kUrl, '크레딧잡', '입퇴사·연봉')}
+    </div></section>`;
     return h;
   }
   function githubUrl(rest) {
@@ -638,14 +648,17 @@
       h += `<div class="picker">${cand.length ? cand.map(c => `<button class="wchip" data-act="cmpAdd" data-key="${esc(c.key)}">${esc(c.name)}</button>`).join('') : '<span class="note">더 고를 회사가 없어요.</span>'}</div>`;
     }
     const cell = (v, cls = 'hi') => `<span class="${cls}">${v}</span>`;
+    const bx = (L.current && L.current.external) || {};
     const cmpCls = v => v == null ? 'hi' : v > 100 ? 'up' : v < 100 ? 'down' : 'hi';
     const pad = arr => { while (arr.length < 2) arr.push('<span></span>'); return arr.join(''); };
     const row = (label, curV, fn, last) => `<div class="tr"${last ? '' : ''}><span>${label}</span><span>${curV}</span>${pad(cs.map(fn))}</div>`;
     h += `<section class="card flush"><div class="tbl">
       <div class="tr th"><span></span><span>현재</span>${pad(cs.map((c, i) => `<span class="${i === 0 ? 'c-blue' : ''}">${esc(c.name)}</span>`))}</div>
       ${row('평균 연봉', base.avg_salary_won != null ? 100 : '-', c => { const v = ratio(c.metrics.avg_salary_won, base.avg_salary_won); return cell(v ?? '-', cmpCls(v)); })}
+      ${row('연봉(국민연금)', bx.avg_salary_won != null ? 100 : '-', c => { const v = ratio((c.external || {}).avg_salary_won, bx.avg_salary_won); return cell(v ?? '-', cmpCls(v)); })}
       ${row('직원 수', base.employees != null ? 100 : '-', c => { const v = ratio(c.metrics.employees, base.employees); return cell(v ?? '-'); })}
       ${row('평균 근속', base.avg_tenure_years != null ? 100 : '-', c => { const v = ratio(c.metrics.avg_tenure_years, base.avg_tenure_years); return cell(v ?? '-', cmpCls(v)); })}
+      ${row('연 퇴사율', fmtPct(bx.turnover_pct), c => { const v = (c.external || {}).turnover_pct; return cell(fmtPct(v), v == null || bx.turnover_pct == null ? 'hi' : v < bx.turnover_pct ? 'up' : v > bx.turnover_pct ? 'down' : 'hi'); })}
       ${row('매출 성장', fmtPct(base.revenue_growth_pct, true), c => cell(fmtPct(c.metrics.revenue_growth_pct, true)))}
       ${row('영업이익률', fmtPct(base.operating_margin_pct), c => cell(fmtPct(c.metrics.operating_margin_pct)))}
       ${row('연간 공고', '-', c => cell(c.metrics.postings_12m == null ? '-' : c.metrics.postings_12m + '건'))}
@@ -775,7 +788,7 @@
   }
 
   /* ───────────── 5-2. 편집 화면 ───────────── */
-  const FORM_VIEWS = ['companyEdit', 'noteEdit', 'keywords'];
+  const FORM_VIEWS = ['companyEdit', 'noteEdit', 'keywords', 'extEdit'];
   function isFormView() { return FORM_VIEWS.includes(top().name); }
   function fInput(label, field, value, o = {}) {
     return `<label class="f">${label}${o.hint ? ` <span class="note">${o.hint}</span>` : ''}<input data-efield="${field}" type="${o.type || 'text'}"${o.inputmode ? ` inputmode="${o.inputmode}"` : ''} value="${esc(value ?? '')}" placeholder="${esc(o.ph || '')}" maxlength="${o.max || 60}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`;
@@ -815,6 +828,8 @@
       ${E.current ? '' : fInput('사람인 검색 이름', 'saramin_name', f.saramin_name, { hint: '회사 이름과 다르게 검색해야 할 때', max: 40 })}
       ${fInput('다른 이름', 'aliases', f.aliases, { hint: '쉼표로 구분. 공고의 회사명이 다르게 나올 때', ph: '예: (주)회사, 회사 영문명', max: 200 })}
       ${fInput('사람인 기업정보 주소', 'saramin_company_url', f.saramin_company_url, { type: 'url', ph: 'https://www.saramin.co.kr/...', max: 300 })}
+      ${E.current ? '' : fInput('잡플래닛 기업 주소', 'jobplanet_url', f.jobplanet_url, { type: 'url', ph: 'https://www.jobplanet.co.kr/companies/...', max: 300 })}
+      ${E.current ? '' : fInput('크레딧잡 기업 주소', 'kreditjob_url', f.kreditjob_url, { type: 'url', ph: 'https://kreditjob.com/company/...', max: 300 })}
       ${fInput('DART 고유번호(8자리)', 'corp_code', f.corp_code, { inputmode: 'numeric', hint: '비우면 상장사는 이름으로 자동으로 찾아요', max: 8 })}
     </section>
     <section class="sec">${editStatus(E)}${saveBtn('saveCompany', E)}
@@ -838,6 +853,7 @@
         industry: entry.industry || '', region: entry.region || '',
         commute: entry.commute_minutes ?? '', saramin_name: entry.saramin_name || '',
         aliases: (entry.aliases || []).join(', '), saramin_company_url: entry.saramin_company_url || '',
+        jobplanet_url: entry.jobplanet_url || '', kreditjob_url: entry.kreditjob_url || '',
         corp_code: entry.corp_code || '',
       };
       S.edit.loading = false;
@@ -853,6 +869,9 @@
     if (commute && !/^\d{1,3}$/.test(commute)) throw new Error('통근 시간은 분 단위 숫자로 적어 주세요.');
     const url = String(f.saramin_company_url || '').trim();
     if (url && !safeUrl(url, ['saramin.co.kr'])) throw new Error('사람인 주소는 https://www.saramin.co.kr 로 시작해야 해요.');
+    const jp = String(f.jobplanet_url || '').trim(), kj = String(f.kreditjob_url || '').trim();
+    if (jp && !safeUrl(jp, ['jobplanet.co.kr'])) throw new Error('잡플래닛 주소는 https://www.jobplanet.co.kr 로 시작해야 해요.');
+    if (kj && !safeUrl(kj, ['kreditjob.com'])) throw new Error('크레딧잡 주소는 https://kreditjob.com 로 시작해야 해요.');
     const corp = String(f.corp_code || '').trim();
     if (corp && !/^\d{8}$/.test(corp)) throw new Error('DART 고유번호는 숫자 8자리예요.');
     const aliases = String(f.aliases || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 10);
@@ -862,6 +881,7 @@
       commute_minutes: commute ? Number(commute) : null,
       saramin_name: String(f.saramin_name || '').trim() || null, aliases,
       saramin_company_url: url ? safeUrl(url, ['saramin.co.kr']) : null, corp_code: corp || null,
+      jobplanet_url: jp ? safeUrl(jp, ['jobplanet.co.kr']) : null, kreditjob_url: kj ? safeUrl(kj, ['kreditjob.com']) : null,
     };
   }
   function nextKey(keys) {
@@ -896,6 +916,8 @@
           const cur = wl.current_company || {};
           wl.current_company = { ...cur, key: cur.key || 'current', ...fields };
           delete wl.current_company.saramin_name;
+          delete wl.current_company.jobplanet_url;
+          delete wl.current_company.kreditjob_url;
         } else if (E.key) {
           const i = wl.companies.findIndex(c => c.key === E.key);
           if (i < 0) throw new Error('그사이 목록에서 빠진 회사예요.');
@@ -924,7 +946,8 @@
         }
         const st = S.details.get(E.key);
         if (st && st.summary) {
-          Object.assign(st.summary, { name: fields.name, tier, listed: fields.listed, industry: fields.industry, region: fields.region });
+          Object.assign(st.summary, { name: fields.name, tier, listed: fields.listed, industry: fields.industry, region: fields.region,
+            saramin_company_url: fields.saramin_company_url, jobplanet_url: fields.jobplanet_url, kreditjob_url: fields.kreditjob_url });
           st.summary.metrics = { ...(st.summary.metrics || {}), commute_minutes: fields.commute_minutes };
         }
       } else if (newKey) {
@@ -984,6 +1007,157 @@
         } catch (e) { toast(e.message); }
       },
     });
+  }
+
+  // 외부 지표(국민연금 기준, 직접 입력)
+  function extDerive(e) {
+    if (!e) return null;
+    const r1 = v => Math.round(v * 10) / 10;
+    const emp = e.employees, hi = e.hires_12m, lv = e.leaves_12m;
+    return { ...e,
+      turnover_pct: lv != null && emp ? r1(lv / emp * 100) : null,
+      hire_pct: hi != null && emp ? r1(hi / emp * 100) : null,
+      net_12m: hi != null && lv != null ? hi - lv : null };
+  }
+  function extSection(key, x, bx) {
+    const edit = `<button class="miniBtn" data-act="editExt" data-key="${esc(key)}">${x ? '갱신' : '입력'}</button>`;
+    if (!x) {
+      return `<section class="card"><div class="secHd"><h2>외부 지표 · 국민연금 기준</h2>${edit}</div>
+        <p class="empty">비상장사도 비교할 수 있게 크레딧잡 등에서 본 국민연금 기준 평균 연봉, 가입자 수, 최근 12개월 입사자·퇴사자 수를 직접 적어 두세요. 넣을 때마다 기록이 쌓여요.</p></section>`;
+    }
+    const vs = (v, b, fmt, better) => {
+      if (v == null || b == null) return '<span class="d">현재 회사 값 없음</span>';
+      const diff = v - b;
+      const cls = diff === 0 ? '' : (better === 'high' ? diff > 0 : diff < 0) ? ' c-green' : ' c-red';
+      return `<span class="d${cls}">현재 ${fmt(b)}</span>`;
+    };
+    const net = x.net_12m == null ? '-' : `${x.net_12m > 0 ? '+' : ''}${fmtInt(x.net_12m)}명`;
+    return `<section class="card"><div class="secHd"><h2>외부 지표 · ${esc(x.source || '국민연금')} 기준</h2>${edit}</div>
+      <span class="note">${esc(fmtYm(x.as_of))} 기준 · 직접 입력 · 같은 출처끼리만 점수에 반영</span>
+      <div class="kv">
+        <div><span class="k">평균 연봉(추정)</span><b>${fmtWon(x.avg_salary_won)}</b>${vs(x.avg_salary_won, bx && bx.avg_salary_won, fmtWon, 'high')}</div>
+        <div><span class="k">가입자 수</span><b>${x.employees == null ? '-' : fmtInt(x.employees) + '명'}</b>${vs(x.employees, bx && bx.employees, v => fmtInt(v) + '명', 'high')}</div>
+        <div><span class="k">12개월 입사 / 퇴사</span><b>${fmtInt(x.hires_12m)} / ${fmtInt(x.leaves_12m)}</b><span class="d">순증 ${net}</span></div>
+        <div><span class="k">연 퇴사율</span><b>${fmtPct(x.turnover_pct)}</b>${vs(x.turnover_pct, bx && bx.turnover_pct, fmtPct, 'low')}</div>
+      </div></section>`;
+  }
+  function viewExtEdit() {
+    const E = S.edit;
+    let h = backHeader(E && E.title ? `${E.title} 외부 지표` : '외부 지표');
+    if (!E || E.type !== 'ext') return h + '<div class="sec"><p class="empty">편집할 내용이 없어요.</p></div>';
+    if (E.loading) return h + `<div class="sec">${E.error ? `<p class="msg err">${esc(E.error)}</p>` : '<p class="empty" role="status">불러오는 중이에요…</p>'}</div>`;
+    const f = E.fields;
+    h += `<section class="card">
+      <p class="hint">크레딧잡 등에서 본 국민연금 기준 값을 옮겨 적으세요. 국민연금 연봉은 상한이 있어 실제보다 낮게 나오기 쉬워서, DART 연봉과 섞지 않고 국민연금 값끼리만 비교해요. 모르는 칸은 비워 두세요.</p>
+      ${fInput('기준 연월', 'as_of', f.as_of, { ph: 'YYYY-MM', max: 7, inputmode: 'numeric' })}
+      ${fInput('평균 연봉(만원)', 'salary_man', f.salary_man, { inputmode: 'numeric', ph: '예: 4800', max: 6 })}
+      ${fInput('가입자 수(명)', 'employees', f.employees, { inputmode: 'numeric', max: 7 })}
+      <div class="grid2">${fInput('12개월 입사자', 'hires_12m', f.hires_12m, { inputmode: 'numeric', max: 7 })}${fInput('12개월 퇴사자', 'leaves_12m', f.leaves_12m, { inputmode: 'numeric', max: 7 })}</div>
+      ${fSeg('출처', 'source', f.source, [['국민연금', '국민연금'], ['기타', '기타']])}
+      ${fInput('메모', 'memo', f.memo, { ph: '어디서 봤는지 등', max: 200 })}
+    </section>
+    <section class="sec">${editStatus(E)}${saveBtn('saveExt', E)}<span class="note">같은 연월로 다시 저장하면 그 달 기록을 고쳐요. 점수 반영은 1~2분 뒤예요.</span></section>`;
+    if (E.history.length) {
+      h += `<section class="sec"><h2 class="secHd">입력 기록</h2><div class="card flush tblCard"><table class="dt">
+        <thead><tr><th>연월</th><th>연봉</th><th>가입자</th><th>입사/퇴사</th><th></th></tr></thead><tbody>
+        ${E.history.map(r => `<tr><td>${esc(r.as_of)}</td><td>${r.avg_salary_won == null ? '-' : fmtInt(r.avg_salary_won / 10000)}</td><td>${fmtInt(r.employees)}</td><td>${fmtInt(r.hires_12m)}/${fmtInt(r.leaves_12m)}</td>
+          <td><button class="miniBtn" data-act="delExt" data-asof="${esc(r.as_of)}" aria-label="${esc(r.as_of)} 기록 지우기">지우기</button></td></tr>`).join('')}
+        </tbody></table></div><span class="note">연봉 단위: 만원</span></section>`;
+    }
+    return h;
+  }
+  const YM_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+  function extRowsOf(cfg, key) {
+    const list = cfg && cfg.companies && Array.isArray(cfg.companies[key]) ? cfg.companies[key] : [];
+    return list.filter(r => r && YM_RE.test(r.as_of)).slice().sort((a, b) => b.as_of < a.as_of ? -1 : 1);
+  }
+  async function openExtEdit({ key = null, current = false } = {}) {
+    const k = current ? ((S.latest && S.latest.current && S.latest.current.key) || 'current') : key;
+    if (!k || !KEY_RE.test(k)) return;
+    const c = current ? null : companyByKey(k);
+    push({ name: 'extEdit' });
+    S.edit = { type: 'ext', key: k, current, title: current ? '현재 회사' : c ? c.name : '', loading: true, fields: null, history: [], error: null };
+    render();
+    try {
+      const cfg = await Data.config('external_metrics.json');
+      S.edit.history = extRowsOf(cfg, k);
+      const last = S.edit.history[0] || {};
+      const str = v => v == null ? '' : String(v);
+      S.edit.fields = { as_of: kstDateKey().slice(0, 7), salary_man: last.avg_salary_won == null ? '' : String(Math.round(last.avg_salary_won / 10000)),
+        employees: str(last.employees), hires_12m: str(last.hires_12m), leaves_12m: str(last.leaves_12m), source: last.source || '국민연금', memo: '' };
+      S.edit.loading = false;
+    } catch (e) { S.edit.error = e.message; }
+    if (top().name === 'extEdit') render();
+  }
+  function extEntryFromForm(f) {
+    const as_of = String(f.as_of || '').trim();
+    if (!YM_RE.test(as_of)) throw new Error('기준 연월은 2026-11처럼 적어 주세요.');
+    const num = (v, label) => {
+      const t = String(v ?? '').replace(/[,\s]/g, '');
+      if (!t) return null;
+      if (!/^\d{1,9}$/.test(t)) throw new Error(`${label}은(는) 숫자로 적어 주세요.`);
+      return Number(t);
+    };
+    const man = num(f.salary_man, '평균 연봉');
+    const e = { as_of, avg_salary_won: man == null ? null : man * 10000, employees: num(f.employees, '가입자 수'),
+      hires_12m: num(f.hires_12m, '입사자 수'), leaves_12m: num(f.leaves_12m, '퇴사자 수'),
+      source: f.source === '기타' ? '기타' : '국민연금', memo: String(f.memo || '').trim().slice(0, 200) };
+    if (e.avg_salary_won == null && e.employees == null && e.hires_12m == null && e.leaves_12m == null) throw new Error('값을 하나 이상 적어 주세요.');
+    if (man != null && (man < 1000 || man > 100000)) throw new Error('평균 연봉은 만원 단위로 적어 주세요(예: 4800).');
+    return e;
+  }
+  function applyExtLocal(key, current, rows) {
+    const latest = extDerive(rows[0] || null);
+    if (latest) delete latest.memo;
+    const L = S.latest;
+    if (!L) return;
+    if (current) { L.current = L.current || {}; L.current.external = latest; L.current.external_history = rows; return; }
+    const c = companyByKey(key);
+    if (c) c.external = latest;
+    const st = S.details.get(key);
+    if (st && st.summary) { st.summary.external = latest; st.summary.external_history = rows; }
+  }
+  async function writeExt(key, change, message) {
+    let rows = [];
+    await saveJSON('config/external_metrics.json', cfg => {
+      cfg = cfg && typeof cfg === 'object' && !Array.isArray(cfg) ? cfg : {};
+      cfg.companies = cfg.companies && typeof cfg.companies === 'object' && !Array.isArray(cfg.companies) ? cfg.companies : {};
+      const list = Array.isArray(cfg.companies[key]) ? cfg.companies[key] : [];
+      cfg.companies[key] = change(list);
+      rows = extRowsOf(cfg, key);
+      return cfg;
+    }, message);
+    return rows;
+  }
+  async function saveExt() {
+    const E = S.edit;
+    if (!E || E.saving) return;
+    let entry;
+    try { entry = extEntryFromForm(E.fields); } catch (e) { E.error = e.message; render(); return; }
+    E.saving = true; E.error = null; render();
+    try {
+      const rows = await writeExt(E.key, list => list.filter(r => r && r.as_of !== entry.as_of).concat([entry]), '화면에서 편집: 외부 지표');
+      applyExtLocal(E.key, E.current, rows);
+    } catch (e) { E.saving = false; E.error = e.message; render(); return; }
+    S.edit = null;
+    scheduleRefresh();
+    history.back();
+    toast('외부 지표를 저장했어요. 점수 반영은 1~2분 뒤예요.');
+  }
+  async function delExt(asOf) {
+    const E = S.edit;
+    if (!E || E.saving || !YM_RE.test(asOf)) return;
+    if (!window.confirm(`${asOf} 기록을 지울까요?`)) return;
+    E.saving = true; E.error = null; render();
+    try {
+      const rows = await writeExt(E.key, list => list.filter(r => r && r.as_of !== asOf), '화면에서 편집: 외부 지표 기록 지우기');
+      E.history = rows;
+      applyExtLocal(E.key, E.current, rows);
+      scheduleRefresh();
+      toast('기록을 지웠어요.');
+    } catch (e) { E.error = e.message; }
+    E.saving = false;
+    if (top().name === 'extEdit') render();
   }
 
   // 면접 노트
@@ -1197,6 +1371,7 @@
       case 'companyEdit': body = viewCompanyEdit(); break;
       case 'noteEdit': body = viewNoteEdit(); break;
       case 'keywords': body = viewKeywords(); break;
+      case 'extEdit': body = viewExtEdit(); break;
       default: body = viewHome(); tab = 'home';
     }
     app.innerHTML = `<main class="screen${tab ? '' : ' noTab'}">${body}</main>${tab ? tabbar(tab) : ''}`;
@@ -1317,6 +1492,9 @@
       case 'removeCompany': removeCompany(); break;
       case 'editNote': openNoteEdit(el.dataset.key); break;
       case 'saveNote': saveNote(); break;
+      case 'editExt': openExtEdit({ key: el.dataset.key || null, current: el.dataset.current === '1' }); break;
+      case 'saveExt': saveExt(); break;
+      case 'delExt': delExt(el.dataset.asof); break;
       case 'editKeywords': openKeywords(); break;
       case 'kwAdd': kwAdd(el.dataset.list); break;
       case 'kwDel': if (S.edit && S.edit.fields) { S.edit.fields[el.dataset.list].splice(Number(el.dataset.i), 1); render(); } break;

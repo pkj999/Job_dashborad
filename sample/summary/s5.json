@@ -1,5 +1,27 @@
 {
  "dart_corp_code": null,
+ "external": {
+  "as_of": "2026-10",
+  "avg_salary_won": 52000000,
+  "employees": 210,
+  "hire_pct": 16.7,
+  "hires_12m": 35,
+  "leaves_12m": 18,
+  "net_12m": 17,
+  "source": "국민연금",
+  "turnover_pct": 8.6
+ },
+ "external_history": [
+  {
+   "as_of": "2026-10",
+   "avg_salary_won": 52000000,
+   "employees": 210,
+   "hires_12m": 35,
+   "leaves_12m": 18,
+   "memo": "",
+   "source": "국민연금"
+  }
+ ],
  "has_news": false,
  "history": {
   "avg_interval_days": null,
@@ -105,16 +127,23 @@
   "postings_24m": 0,
   "rounds": 0
  },
+ "index_basis": {
+  "salary": "external",
+  "size": "external",
+  "turnover": "external"
+ },
  "indices": {
   "commute": null,
   "fit": null,
   "growth": null,
-  "salary": null,
-  "size": null,
-  "stability": null
+  "salary": 108,
+  "size": 88,
+  "stability": 101
  },
  "industry": null,
+ "jobplanet_url": null,
  "key": "s5",
+ "kreditjob_url": null,
  "listed": false,
  "metrics": {
   "avg_salary_won": null,
@@ -135,8 +164,8 @@
  "postings": [],
  "region": null,
  "saramin_company_url": null,
- "score": null,
- "score_axes": 0,
+ "score": 105,
+ "score_axes": 2,
  "season_months": [],
  "skills": [],
  "tier": "watch"

@@ -1,5 +1,7 @@
 {
  "dart_corp_code": null,
+ "external": null,
+ "external_history": [],
  "has_news": false,
  "history": {
   "avg_interval_days": null,
@@ -105,6 +107,11 @@
   "postings_24m": 0,
   "rounds": 0
  },
+ "index_basis": {
+  "salary": null,
+  "size": null,
+  "turnover": null
+ },
  "indices": {
   "commute": null,
   "fit": null,
@@ -114,7 +121,9 @@
   "stability": null
  },
  "industry": null,
+ "jobplanet_url": null,
  "key": "s6",
+ "kreditjob_url": null,
  "listed": false,
  "metrics": {
   "avg_salary_won": null,

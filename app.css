@@ -291,3 +291,24 @@ button { cursor: pointer; }
 .checklist .chkBtn em.on { color: #6EE7B7; }
 #toast.act { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding-right: 6px; }
 #toast.act button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(255,255,255,.15); color: #FFFFFF; font-weight: 700; font-size: 14px; flex: none; }
+
+/* ── 외부 지표·바로가기 ── */
+.base .btns { display: flex; gap: 6px; }
+.kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.kv > div { background: var(--card); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kv .k { font-size: 12px; color: var(--sub); }
+.kv b { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.kv .d { font-size: 12px; font-weight: 700; color: var(--ink2); }
+.links4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.linkBtn { min-height: 56px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--ink); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; padding: 8px 14px; text-decoration: none; font-size: 15px; text-align: left; }
+.linkBtn b { font-weight: 700; }
+.linkBtn span { font-size: 12px; color: var(--sub); }
+.linkBtn.off { border-style: dashed; color: var(--sub); }
+.linkBtn.off span { color: var(--blue); font-weight: 700; }
+span.linkBtn.off span { color: var(--sub); font-weight: 400; }
+.tblCard { margin: 0; padding: 0; overflow-x: auto; }
+table.dt { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+table.dt th { text-align: left; font-size: 12px; color: var(--sub); font-weight: 700; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+table.dt td { padding: 6px 8px; border-bottom: 1px solid var(--line2); }
+table.dt tr:last-child td { border-bottom: 0; }
+table.dt td:last-child { text-align: right; }

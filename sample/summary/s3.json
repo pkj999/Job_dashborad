@@ -1,5 +1,7 @@
 {
  "dart_corp_code": "99999993",
+ "external": null,
+ "external_history": [],
  "has_news": false,
  "history": {
   "avg_interval_days": 260,
@@ -105,6 +107,11 @@
   "postings_24m": 3,
   "rounds": 3
  },
+ "index_basis": {
+  "salary": "DART",
+  "size": "DART",
+  "turnover": null
+ },
  "indices": {
   "commute": 114,
   "fit": 25,
@@ -114,7 +121,9 @@
   "stability": 90
  },
  "industry": "샘플업종",
+ "jobplanet_url": null,
  "key": "s3",
+ "kreditjob_url": null,
  "listed": true,
  "metrics": {
   "avg_salary_won": 64000000,
