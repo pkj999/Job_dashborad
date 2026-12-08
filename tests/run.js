@@ -45,7 +45,8 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     await page.getByRole('heading', { name: '오늘의 레이더' }).waitFor();
     await page.getByText('채용 시즌 신호').waitFor();
     check('홈: 제목 보임', await page.locator('h1', { hasText: '오늘의 레이더' }).evaluate(el => el.getBoundingClientRect().height > 20));
-    check('홈: 숫자 3칸', await page.locator('.stat').count() === 3);
+    check('홈: 숫자 4칸', await page.locator('.stat').count() === 4);
+    check('홈: 시즌 신호 표', await page.locator('table.sig tr').count() >= 1);
     check('홈: 시즌 신호 문장', (await page.locator('.card.dark .lead').innerText()).includes('다음 예상 시기'));
     check('홈: 마감 임박 D-day', await page.locator('.li .dd').first().innerText().then(t => /^D-\d+$/.test(t)));
     await shot(page, '1-home');
@@ -68,20 +69,37 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     await page.locator('.tab[data-tab="companies"]').click();
     await page.getByText('비교 기준 · 현재 회사').waitFor();
     check('회사: 1지망·2지망·지켜보는 곳', await page.getByText(/1지망 · \d곳/).isVisible() && await page.getByText(/지켜보는 곳 · \d곳/).isVisible());
-    const w = await page.locator('.bar > i').first().evaluate(el => el.style.width);
-    check('회사: 점수 막대 너비 적용(CSP 안전 방식)', /%$/.test(w) && w !== '0%', w);
+    check('회사: 표에 6곳', await page.locator('table.ct tr.crow').count() === 6);
+    check('회사: 지표 충실도 표시', (await page.locator('tr.crow[data-key="s6"] .cov').innerText()).includes('0/5'));
+    check('회사: 국민연금 비교 표시(N)', await page.locator('tr.crow[data-key="s5"] sup').count() > 0);
     await shot(page, '3-companies');
+    await page.locator('th button[data-sort="commute"]').click();
+    check('회사: 열 눌러 정렬', (await page.locator('tr.crow').first().getAttribute('data-key')) === 's1' && (await page.locator('th.on').innerText()).includes('통근'));
+    await page.locator('th button[data-sort="score"]').click();
+    await page.locator('[data-act="cfilter"][data-tier="watch"]').click();
+    check('회사: 구분 필터', await page.locator('tr.crow').count() === 2);
+    await page.locator('[data-act="cfilter"][data-tier="all"]').click();
 
     await page.locator('.crow').first().click();
-    await page.getByText('공고 이력 · 최근 24개월').waitFor();
-    check('회사 카드: 24칸', await page.locator('.months i').count() === 24);
-    check('회사 카드: 내 경험 n/m', await page.getByText(/내 경험 \d+\/\d+/).isVisible());
-    check('회사 카드: 노트 표시', await page.getByText('샘플 사업 요약입니다.').isVisible());
-    check('회사 카드: 외부 지표 칸', await page.getByText('외부 지표 · 국민연금 기준').isVisible() && (await page.locator('.kv').innerText()).includes('퇴사율'));
+    await page.locator('.ctabs').waitFor();
+    await page.locator('.links4').waitFor();
+    check('회사 카드: 개요 탭 기본', (await page.locator('.ctabs button.on').innerText()) === '개요');
+    check('회사 카드: 점수 구성 막대(CSP 안전 방식)', await page.locator('.ib .trk i').first().evaluate(el => /%$/.test(el.style.left) && /%$/.test(el.style.width)));
     check('회사 카드: 바로가기 4개', await page.locator('.links4 .linkBtn').count() === 4);
     check('회사 카드: 주소 없으면 등록 버튼', await page.locator('.links4 button.linkBtn', { hasText: '잡플래닛' }).count() === 1);
-    check('회사 카드: 주소에 회사 정보 없음', !page.url().includes('?') && !page.url().includes('#'), page.url());
     await shot(page, '4-company');
+    await page.locator('[data-act="ctab"][data-tab="metrics"]').click();
+    const mt = await page.locator('table.mt').innerText();
+    check('회사 카드: 지표 탭(출처별 표)', mt.includes('DART') && mt.includes('국민연금') && mt.includes('연 퇴사율'));
+    await shot(page, '4-company-metrics');
+    await page.locator('[data-act="ctab"][data-tab="hiring"]').click();
+    check('회사 카드: 24칸', await page.locator('.months i').count() === 24);
+    check('회사 카드: 내 경험 n/m', await page.getByText(/내 경험 \d+\/\d+/).isVisible());
+    await page.locator('[data-act="ctab"][data-tab="notes"]').click();
+    check('회사 카드: 노트 표시', await page.getByText('샘플 사업 요약입니다.').isVisible());
+    check('회사 카드: 탭은 주소에 안 남김', !page.url().includes('?') && !page.url().includes('#'));
+    await page.locator('[data-act="ctab"][data-tab="overview"]').click();
+    check('회사 카드: 주소에 회사 정보 없음', !page.url().includes('?') && !page.url().includes('#'), page.url());
     await page.goBack();
     await page.getByText('비교 기준 · 현재 회사').waitFor();
     check('뒤로 가기 → 관심회사', true);
@@ -124,7 +142,7 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     await page.locator('.msg.err').waitFor();
     check('샘플: 저장 거부 안내', (await page.locator('.msg.err').innerText()).includes('샘플에서는 저장할 수 없어요'));
     await page.goBack();
-    await page.getByText('공고 이력 · 최근 24개월').waitFor();
+    await page.locator('.ctabs').waitFor();
     check('샘플: 편집에서 뒤로 → 회사 카드', true);
 
     check('샘플: 콘솔 오류·CSP 위반 없음', errors.length === 0, errors.join(' | '));
@@ -186,6 +204,7 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     // 회사 카드(요약·노트 읽기)
     await page.locator('.tab[data-tab="companies"]').click();
     await page.locator('.crow').first().click();
+    await page.locator('[data-act="ctab"][data-tab="notes"]').click();
     await page.getByText('샘플 사업 요약입니다.').waitFor();
     check('연결: 회사 카드 요약·노트 읽기', seen.some(s => s.path.endsWith('/data/summary/s1.json')) && seen.some(s => s.path.endsWith('/data/notes/s1.json')));
     await page.goBack();
@@ -299,17 +318,18 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     // 기존 회사 수정
     const firstKey = 's1';   // 샘플 노트가 있는 회사
     await page.locator('.crow[data-key="s1"]').click();
-    await page.getByText('공고 이력 · 최근 24개월').waitFor();
+    await page.locator('.ctabs').waitFor();
     await page.getByRole('button', { name: '편집' }).first().click();
     await page.locator('[data-efield="region"]').waitFor();
     await page.fill('[data-efield="region"]', '테스트지역');
     await page.fill('[data-efield="aliases"]', '별칭1, 별칭2');
     await page.getByRole('button', { name: '저장', exact: true }).click();
-    await page.getByText('공고 이력 · 최근 24개월').waitFor();
+    await page.locator('.ctabs').waitFor();
     const edited = cfgOf('watchlist.json').companies.find(c => c.key === firstKey);
     check('편집: 수정 → 지역·다른 이름 기록', edited && edited.region === '테스트지역' && edited.aliases.join('|') === '별칭1|별칭2', JSON.stringify(edited));
 
     // 노트 저장
+    await page.locator('[data-act="ctab"][data-tab="notes"]').click();
     await page.locator('[data-act="editNote"]').click();
     await page.locator('[data-efield="expected_questions"]').waitFor();
     await page.fill('[data-efield="expected_questions"]', '질문 하나\n\n질문 둘');
@@ -376,7 +396,8 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     // 외부 지표: 비상장사(s4)에 새 달 기록 추가 → 지우기
     await page.locator('.tab[data-tab="companies"]').click();
     await page.locator('.crow[data-key="s4"]').click();
-    await page.getByText('공고 이력 · 최근 24개월').waitFor();
+    await page.locator('.ctabs').waitFor();
+    await page.locator('[data-act="ctab"][data-tab="metrics"]').click();
     await page.locator('[data-act="editExt"]').click();
     await page.locator('[data-efield="as_of"]').waitFor();
     check('외부 지표: 지난 값 미리 채움', (await page.inputValue('[data-efield="employees"]')) === '140');
@@ -392,11 +413,11 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     await page.fill('[data-efield="salary_man"]', '4,600');
     await page.fill('[data-efield="leaves_12m"]', '28');
     await page.getByRole('button', { name: '저장', exact: true }).click();
-    await page.getByText('공고 이력 · 최근 24개월').waitFor();
+    await page.locator('table.mt').waitFor();
     const ex = cfgOf('external_metrics.json').companies.s4;
     const dec = ex.find(r => r.as_of === '2026-12');
     check('외부 지표: 새 달 기록 추가(기존 유지)', ex.length === 3 && dec && dec.avg_salary_won === 46000000 && dec.leaves_12m === 28 && dec.employees === 140, JSON.stringify(dec));
-    check('외부 지표: 카드에 바로 반영', (await page.locator('.kv').innerText()).includes('20%'));
+    check('외부 지표: 카드에 바로 반영', (await page.locator('table.mt').innerText()).includes('20%'));
     await page.locator('[data-act="editExt"]').click();
     await page.locator('table.dt').waitFor();
     page.once('dialog', d => d.accept());
@@ -404,7 +425,9 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     await page.waitForFunction(() => document.getElementById('toast').textContent.includes('기록을 지웠어요'));
     check('외부 지표: 기록 지우기', cfgOf('external_metrics.json').companies.s4.length === 2 && await page.locator('table.dt tbody tr').count() === 2);
     await page.goBack();
-    await page.getByText('공고 이력 · 최근 24개월').waitFor();
+    await page.locator('table.mt').waitFor();
+    await page.locator('[data-act="ctab"][data-tab="overview"]').click();
+    await page.locator('.links4').waitFor();
 
     // 잡플래닛 주소 등록
     await page.locator('.links4 button.linkBtn', { hasText: '잡플래닛' }).click();
@@ -414,7 +437,7 @@ async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: 
     check('바로가기: 잡플래닛 주소 검사', (await page.locator('.msg.err').innerText()).includes('jobplanet'));
     await page.fill('[data-efield="jobplanet_url"]', 'https://www.jobplanet.co.kr/companies/0/info');
     await page.getByRole('button', { name: '저장', exact: true }).click();
-    await page.getByText('공고 이력 · 최근 24개월').waitFor();
+    await page.locator('.links4').waitFor();
     check('바로가기: 잡플래닛 주소 저장', cfgOf('watchlist.json').companies.find(c => c.key === 's4').jobplanet_url === 'https://www.jobplanet.co.kr/companies/0/info');
     check('바로가기: 저장 후 링크로 바뀜', await page.locator('.links4 a.linkBtn', { hasText: '잡플래닛' }).getAttribute('href') === 'https://www.jobplanet.co.kr/companies/0/info');
     await page.goBack();
